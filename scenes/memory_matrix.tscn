@@ -1,0 +1,269 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/memory_matrix.gd" id="1_matrix"]
+[ext_resource type="Script" path="res://scripts/memory_rune_button.gd" id="2_rune"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.008, 0.022, 0.035, 0.99)
+border_color = Color(0.35, 0.48, 0.38, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 22
+shadow_offset = Vector2(0, 8)
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 26.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rune_teal"]
+bg_color = Color(0.018, 0.065, 0.075, 1)
+border_color = Color(0.25, 0.58, 0.52, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rune_gold"]
+bg_color = Color(0.075, 0.060, 0.035, 1)
+border_color = Color(0.68, 0.53, 0.29, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rune_emerald"]
+bg_color = Color(0.018, 0.068, 0.047, 1)
+border_color = Color(0.27, 0.56, 0.35, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rune_navy"]
+bg_color = Color(0.025, 0.050, 0.085, 1)
+border_color = Color(0.33, 0.49, 0.65, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action"]
+bg_color = Color(0.075, 0.22, 0.17, 1)
+border_color = Color(0.51, 0.70, 0.48, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MemoryMatrix" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1_matrix")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.004, 0.012, 0.026, 0.86)
+mouse_filter = 0
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(780, 640)
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 25
+text = "MEMORY MATRIX"
+horizontal_alignment = 1
+
+[node name="Chapter" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.65, 0.58, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "CHAPTER II  /  THE ECHO"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.77, 0.73, 0.96)
+theme_override_font_sizes/font_size = 14
+text = "Watch each rune awaken. Repeat its order to restore the memory."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RoundLabel" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.68, 0.46, 0.98)
+theme_override_font_sizes/font_size = 14
+text = "THREE ROUNDS"
+horizontal_alignment = 1
+
+[node name="Progress" type="HBoxContainer" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="Fragment1" type="Label" parent="CenterContainer/Panel/Content/Progress"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43, 0.73, 0.60, 1)
+theme_override_font_sizes/font_size = 22
+text = "◇"
+
+[node name="Fragment2" type="Label" parent="CenterContainer/Panel/Content/Progress"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.42, 0.39, 1)
+theme_override_font_sizes/font_size = 22
+text = "◇"
+
+[node name="Fragment3" type="Label" parent="CenterContainer/Panel/Content/Progress"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.42, 0.39, 1)
+theme_override_font_sizes/font_size = 22
+text = "◇"
+
+[node name="Status" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.84, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+text = "A forgotten pattern waits."
+horizontal_alignment = 1
+
+[node name="Reward" type="Label" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+visible = false
+theme_override_colors/font_color = Color(0.82, 0.75, 0.49, 1)
+theme_override_font_sizes/font_size = 16
+text = "Memory Fragment received."
+horizontal_alignment = 1
+
+[node name="RuneGridCenter" type="CenterContainer" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+
+[node name="RuneGrid" type="GridContainer" parent="CenterContainer/Panel/Content/RuneGridCenter"]
+layout_mode = 2
+visible = false
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="Rune0" type="Button" parent="CenterContainer/Panel/Content/RuneGridCenter/RuneGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(260, 110)
+script = ExtResource("2_rune")
+rune_name = "TIDE"
+rune_color = Color(0.39, 0.78, 0.72, 1)
+rune_shape = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_rune_teal")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_rune_teal")
+focus_mode = 0
+disabled = true
+tooltip_text = "The Tide rune"
+
+[node name="Rune1" type="Button" parent="CenterContainer/Panel/Content/RuneGridCenter/RuneGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(260, 110)
+script = ExtResource("2_rune")
+rune_name = "EMBER"
+rune_color = Color(0.87, 0.67, 0.34, 1)
+rune_shape = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_rune_gold")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_rune_gold")
+focus_mode = 0
+disabled = true
+tooltip_text = "The Ember rune"
+
+[node name="Rune2" type="Button" parent="CenterContainer/Panel/Content/RuneGridCenter/RuneGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(260, 110)
+script = ExtResource("2_rune")
+rune_name = "ROOT"
+rune_color = Color(0.52, 0.77, 0.43, 1)
+rune_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_rune_emerald")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_rune_emerald")
+focus_mode = 0
+disabled = true
+tooltip_text = "The Root rune"
+
+[node name="Rune3" type="Button" parent="CenterContainer/Panel/Content/RuneGridCenter/RuneGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(260, 110)
+script = ExtResource("2_rune")
+rune_name = "ECHO"
+rune_color = Color(0.54, 0.71, 0.88, 1)
+rune_shape = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_rune_navy")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_rune_navy")
+focus_mode = 0
+disabled = true
+tooltip_text = "The Echo rune"
+
+[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="StartButton" type="Button" parent="CenterContainer/Panel/Content/Footer"]
+layout_mode = 2
+custom_minimum_size = Vector2(190, 42)
+theme_override_colors/font_color = Color(0.91, 0.91, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_action")
+theme_override_styles/hover = SubResource("StyleBoxFlat_action")
+focus_mode = 0
+text = "Begin"
+
+[node name="ExitButton" type="Button" parent="CenterContainer/Panel/Content/Footer"]
+layout_mode = 2
+custom_minimum_size = Vector2(190, 42)
+theme_override_colors/font_color = Color(0.75, 0.79, 0.73, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_action")
+theme_override_styles/hover = SubResource("StyleBoxFlat_action")
+focus_mode = 0
+text = "Leave challenge"

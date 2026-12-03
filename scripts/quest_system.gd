@@ -1,0 +1,127 @@
+extends Node
+
+signal quests_changed
+
+const STATUS_LOCKED := "locked"
+const STATUS_ACTIVE := "active"
+const STATUS_COMPLETED := "completed"
+
+@onready var session_state: Node = $"../SessionState"
+
+
+func _ready() -> void:
+	session_state.progression_changed.connect(_on_progression_changed)
+	quests_changed.emit()
+
+
+func _on_progression_changed() -> void:
+	quests_changed.emit()
+
+
+func get_quests() -> Array[Dictionary]:
+	var matrix_completed := bool(session_state.get("memory_matrix_completed"))
+	var core_restored := bool(session_state.get("origin_core_restored"))
+	var flight_completed := bool(session_state.get("echo_flight_completed"))
+	var auren_appeared := bool(session_state.get("auren_appeared"))
+	var auren_conversation_completed := bool(
+		session_state.get("auren_first_conversation_completed")
+	)
+	var portal_inspected := bool(session_state.get("portal_inspected"))
+	var core_quest_status := STATUS_LOCKED
+	var auren_quest_status := STATUS_LOCKED
+	var portal_quest_status := STATUS_LOCKED
+
+	if matrix_completed:
+		core_quest_status = STATUS_ACTIVE
+	if core_restored:
+		core_quest_status = STATUS_COMPLETED
+	if auren_appeared:
+		auren_quest_status = STATUS_ACTIVE
+	if auren_conversation_completed:
+		auren_quest_status = STATUS_COMPLETED
+	if core_restored:
+		portal_quest_status = STATUS_ACTIVE
+	if portal_inspected:
+		portal_quest_status = STATUS_COMPLETED
+
+	return [
+		make_quest(
+			&"remember_the_rune",
+			"The Forgotten Pattern",
+			"A dormant rune holds a fragment of the island's past.",
+			"Complete the Memory Matrix at the Memory Rune.",
+			STATUS_COMPLETED if matrix_completed else STATUS_ACTIVE,
+			1 if matrix_completed else 0
+		),
+		make_quest(
+			&"restore_the_core",
+			"Awaken the Origin Core",
+			"The recovered memory may be enough to stir the Core.",
+			"Carry the Memory Fragment to the Origin Core and restore it.",
+			core_quest_status,
+			1 if core_restored else 0
+		),
+		make_quest(
+			&"echo_flight",
+			"Gather the Echoes",
+			"An old flight path still glimmers above the island.",
+			"Complete Echo Flight and guide all five Echoes home.",
+			STATUS_COMPLETED if flight_completed else STATUS_ACTIVE,
+			1 if flight_completed else 0
+		),
+		make_quest(
+			&"meet_auren",
+			"A Presence in the Clouds",
+			"Auren may remember what the Core has forgotten.",
+			"Speak with Auren after the Core is restored.",
+			auren_quest_status,
+			1 if auren_conversation_completed else 0
+		),
+		make_quest(
+			&"inspect_the_gate",
+			"Beyond the Ancient Gate",
+			"The restored island awakens an ancient stone portal.",
+			"Step through the portal into Verdant Hollow.",
+			portal_quest_status,
+			1 if portal_inspected else 0
+		)
+	]
+
+
+func make_quest(
+	quest_id: StringName,
+	quest_name: String,
+	short_description: String,
+	objective: String,
+	status: String,
+	progress: int
+) -> Dictionary:
+	var clamped_progress := clampi(progress, 0, 1)
+	return {
+		"id": quest_id,
+		"name": quest_name,
+		"description": short_description,
+		"objective": objective,
+		"status": status,
+		"progress": clamped_progress,
+		"progress_total": 1,
+		"is_complete": status == STATUS_COMPLETED
+	}
+
+
+func get_tracker_quest() -> Dictionary:
+	var first_locked_quest: Dictionary = {}
+	for quest in get_quests():
+		var status := String(quest["status"])
+		if status == STATUS_ACTIVE:
+			return quest
+		if status == STATUS_LOCKED and first_locked_quest.is_empty():
+			first_locked_quest = quest
+	return first_locked_quest
+
+
+func get_quest(quest_id: StringName) -> Dictionary:
+	for quest in get_quests():
+		if StringName(quest["id"]) == quest_id:
+			return quest
+	return {}

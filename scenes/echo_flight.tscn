@@ -1,0 +1,336 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/echo_flight.gd" id="1_flight"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight_player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight_echo.tscn" id="4_echo"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight_obstacle.tscn" id="5_obstacle"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight_portal.tscn" id="6_portal"]
+[ext_resource type="Script" path="res://scripts/echo_flight_scenery.gd" id="7_scenery"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flight_sky"]
+shader = ExtResource("2_sky")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.012, 0.035, 0.055, 0.88)
+border_color = Color(0.32, 0.51, 0.45, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+bg_color = Color(0.045, 0.14, 0.12, 0.96)
+border_color = Color(0.55, 0.68, 0.45, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_completion"]
+bg_color = Color(0.008, 0.025, 0.042, 0.98)
+border_color = Color(0.43, 0.61, 0.45, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 24
+shadow_offset = Vector2(0, 8)
+content_margin_left = 38.0
+content_margin_top = 34.0
+content_margin_right = 38.0
+content_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_background"]
+bg_color = Color(0.04, 0.09, 0.10, 0.95)
+border_color = Color(0.22, 0.36, 0.34, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
+bg_color = Color(0.32, 0.73, 0.56, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EchoFlight" type="CanvasLayer"]
+layer = 30
+visible = false
+script = ExtResource("1_flight")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_flight_sky")
+
+[node name="FlightWorld" type="Node2D" parent="."]
+
+[node name="Scenery" type="Node2D" parent="FlightWorld"]
+z_index = -10
+script = ExtResource("7_scenery")
+
+[node name="Obstacle1" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(620, 290)
+rock_size = 40.0
+shape_seed = 1
+
+[node name="Obstacle2" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(1450, 470)
+rock_size = 46.0
+shape_seed = 3
+
+[node name="Obstacle3" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(2140, 280)
+rock_size = 39.0
+shape_seed = 5
+
+[node name="Obstacle4" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(2920, 465)
+rock_size = 48.0
+shape_seed = 7
+
+[node name="Obstacle5" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(3660, 280)
+rock_size = 43.0
+shape_seed = 9
+
+[node name="Obstacle6" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(4380, 485)
+rock_size = 40.0
+shape_seed = 11
+
+[node name="Obstacle7" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(5130, 285)
+rock_size = 46.0
+shape_seed = 13
+
+[node name="Obstacle8" parent="FlightWorld" instance=ExtResource("5_obstacle")]
+position = Vector2(5870, 470)
+rock_size = 42.0
+shape_seed = 15
+
+[node name="Echo1" parent="FlightWorld" instance=ExtResource("4_echo")]
+position = Vector2(900, 505)
+
+[node name="Echo2" parent="FlightWorld" instance=ExtResource("4_echo")]
+position = Vector2(2000, 405)
+
+[node name="Echo3" parent="FlightWorld" instance=ExtResource("4_echo")]
+position = Vector2(3180, 260)
+
+[node name="Echo4" parent="FlightWorld" instance=ExtResource("4_echo")]
+position = Vector2(4440, 360)
+
+[node name="Echo5" parent="FlightWorld" instance=ExtResource("4_echo")]
+position = Vector2(5550, 500)
+
+[node name="DestinationPortal" parent="FlightWorld" instance=ExtResource("6_portal")]
+position = Vector2(6900, 360)
+
+[node name="FlightPlayer" parent="FlightWorld" instance=ExtResource("3_player")]
+
+[node name="FlightUI" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HudPanel" type="PanelContainer" parent="FlightUI"]
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 402.0
+offset_bottom = 118.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="FlightUI/HudPanel"]
+theme_override_constants/separation = 3
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="FlightUI/HudPanel/Content"]
+theme_override_colors/font_color = Color(0.88, 0.83, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "ECHO FLIGHT"
+
+[node name="Subtitle" type="Label" parent="FlightUI/HudPanel/Content"]
+theme_override_colors/font_color = Color(0.54, 0.72, 0.67, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "FOLLOW THE MEMORY LIGHTS"
+
+[node name="EchoCount" type="Label" parent="FlightUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -352.0
+offset_top = 34.0
+offset_right = -42.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.83, 0.89, 0.76, 1)
+theme_override_font_sizes/font_size = 16
+text = "ECHOES  0 / 5"
+horizontal_alignment = 2
+
+[node name="ProgressLabel" type="Label" parent="FlightUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -352.0
+offset_top = 62.0
+offset_right = -42.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.54, 0.72, 0.67, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "ROUTE 0%"
+horizontal_alignment = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="FlightUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -352.0
+offset_top = 88.0
+offset_right = -42.0
+offset_bottom = 96.0
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
+show_percentage = false
+value = 0.0
+mouse_filter = 2
+
+[node name="ExitButton" type="Button" parent="FlightUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -166.0
+offset_top = 114.0
+offset_right = -32.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.83, 0.84, 0.75, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+focus_mode = 0
+text = "Leave flight"
+
+[node name="Controls" type="Label" parent="FlightUI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 35.0
+offset_top = -43.0
+offset_right = 525.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(0.69, 0.78, 0.73, 0.78)
+theme_override_font_sizes/font_size = 12
+text = "WASD / ARROWS  FLY     ESC  RETURN TO ISLAND"
+
+[node name="Status" type="Label" parent="FlightUI"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -72.0
+offset_right = 340.0
+offset_bottom = -42.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.79, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CompletionOverlay" type="Control" parent="FlightUI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Dimmer" type="ColorRect" parent="FlightUI/CompletionOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.004, 0.015, 0.027, 0.78)
+mouse_filter = 1
+
+[node name="CompletionPanel" type="PanelContainer" parent="FlightUI/CompletionOverlay"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 320.0
+offset_bottom = 180.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_completion")
+mouse_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="FlightUI/CompletionOverlay/CompletionPanel"]
+theme_override_constants/separation = 16
+alignment = 1
+mouse_filter = 1
+
+[node name="Eyebrow" type="Label" parent="FlightUI/CompletionOverlay/CompletionPanel/Content"]
+theme_override_colors/font_color = Color(0.57, 0.77, 0.65, 1)
+theme_override_font_sizes/font_size = 12
+text = "A MEMORY RESTORED"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="FlightUI/CompletionOverlay/CompletionPanel/Content"]
+theme_override_colors/font_color = Color(0.91, 0.85, 0.67, 1)
+theme_override_font_sizes/font_size = 29
+text = "THE SKY REMEMBERS"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="FlightUI/CompletionOverlay/CompletionPanel/Content"]
+theme_override_colors/font_color = Color(0.76, 0.84, 0.77, 1)
+theme_override_font_sizes/font_size = 16
+text = "All five Echoes have found their way home."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ReturnButton" type="Button" parent="FlightUI/CompletionOverlay/CompletionPanel/Content"]
+custom_minimum_size = Vector2(230, 44)
+theme_override_colors/font_color = Color(0.91, 0.91, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+focus_mode = 0
+text = "Return to the island"

@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/echo_flight_echo.gd" id="1_echo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_echo"]
+radius = 24.0
+
+[node name="Echo" type="Area2D"]
+z_index = 9
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_echo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_echo")

@@ -1,0 +1,756 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/player_menus.gd" id="1_player_menus"]
+[ext_resource type="Texture2D" path="res://assets/ui/memory_fragment.svg" id="2_memory_fragment_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/sidebar_inventory.svg" id="3_sidebar_inventory_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/sidebar_status.svg" id="4_sidebar_status_icon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu"]
+bg_color = Color(0.008, 0.022, 0.035, 0.985)
+border_color = Color(0.39, 0.56, 0.43, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.48)
+shadow_size = 22
+shadow_offset = Vector2(0, 8)
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_details"]
+bg_color = Color(0.013, 0.038, 0.043, 0.96)
+border_color = Color(0.24, 0.40, 0.36, 0.75)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar"]
+bg_color = Color(0.008, 0.022, 0.035, 0.94)
+border_color = Color(0.32, 0.49, 0.41, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.36)
+shadow_size = 12
+shadow_offset = Vector2(2, 4)
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar_button"]
+bg_color = Color(0.014, 0.038, 0.044, 0.76)
+border_color = Color(0.24, 0.39, 0.35, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="PlayerMenus" type="CanvasLayer"]
+layer = 25
+script = ExtResource("1_player_menus")
+
+[node name="Sidebar" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 14.0
+offset_top = -66.0
+offset_right = 82.0
+offset_bottom = 66.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar")
+mouse_filter = 0
+
+[node name="Buttons" type="VBoxContainer" parent="Sidebar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 0
+
+[node name="InventoryButton" type="Button" parent="Sidebar/Buttons"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+tooltip_text = "Inventory (I)"
+icon = ExtResource("3_sidebar_inventory_icon")
+toggle_mode = true
+focus_mode = 2
+
+[node name="StatusButton" type="Button" parent="Sidebar/Buttons"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+tooltip_text = "Status (Tab)"
+icon = ExtResource("4_sidebar_status_icon")
+toggle_mode = true
+focus_mode = 2
+
+[node name="QuestTracker" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -352.0
+offset_top = 22.0
+offset_right = -22.0
+offset_bottom = 148.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_details")
+mouse_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="QuestTracker"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="QuestTracker/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderLabel" type="Label" parent="QuestTracker/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "CURRENT QUEST"
+vertical_alignment = 1
+
+[node name="JournalButton" type="Button" parent="QuestTracker/Content/Header"]
+custom_minimum_size = Vector2(100, 25)
+layout_mode = 2
+tooltip_text = "Open quest journal (J)"
+theme_override_font_sizes/font_size = 10
+text = "JOURNAL  [J]"
+
+[node name="QuestName" type="Label" parent="QuestTracker/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 15
+text = "The Forgotten Pattern"
+autowrap_mode = 3
+
+[node name="Objective" type="Label" parent="QuestTracker/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.77, 0.72, 0.96)
+theme_override_font_sizes/font_size = 11
+text = "Complete the Memory Matrix at the Memory Rune."
+autowrap_mode = 3
+
+[node name="Progress" type="Label" parent="QuestTracker/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.68, 0.45, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "0 / 1"
+horizontal_alignment = 2
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.004, 0.014, 0.027, 0.76)
+mouse_filter = 0
+
+[node name="InventoryCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="Root/InventoryCenter"]
+custom_minimum_size = Vector2(760, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/InventoryCenter/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LeftSpacer" type="Control" parent="Root/InventoryCenter/InventoryPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 25
+text = "INVENTORY"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/InventoryCenter/InventoryPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+tooltip_text = "Close"
+theme_override_font_sizes/font_size = 19
+text = "×"
+
+[node name="Subtitle" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "RECOVERED MEMORIES AND FRAGMENTS"
+horizontal_alignment = 1
+
+[node name="FilterRow" type="HBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FilterLabel" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/FilterRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.63, 0.71, 0.61, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "FILTER"
+vertical_alignment = 1
+
+[node name="AllFilter" type="Button" parent="Root/InventoryCenter/InventoryPanel/Content/FilterRow"]
+custom_minimum_size = Vector2(78, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.84, 0.69, 1)
+theme_override_colors/font_pressed_color = Color(0.91, 0.81, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+text = "ALL"
+toggle_mode = true
+focus_mode = 0
+
+[node name="Body" type="HBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ItemsColumn" type="VBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content/Body"]
+custom_minimum_size = Vector2(324, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="InventoryGrid" type="GridContainer" parent="Root/InventoryCenter/InventoryPanel/Content/Body/ItemsColumn"]
+custom_minimum_size = Vector2(324, 0)
+layout_mode = 2
+size_flags_vertical = 4
+columns = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="EchoStatus" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Body/ItemsColumn"]
+custom_minimum_size = Vector2(324, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.88)
+theme_override_font_sizes/font_size = 10
+text = "ECHOES COLLECTED IN FLIGHT ARE NOT STORED HERE"
+autowrap_mode = 3
+
+[node name="Details" type="PanelContainer" parent="Root/InventoryCenter/InventoryPanel/Content/Body"]
+custom_minimum_size = Vector2(300, 260)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_details")
+
+[node name="Content" type="VBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content/Body/Details"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Root/InventoryCenter/InventoryPanel/Content/Body/Details/Content"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+texture = ExtResource("2_memory_fragment_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ItemName" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Body/Details/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 18
+text = "No items recovered"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ItemQuantity" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Body/Details/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.68, 0.45, 0.95)
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1
+
+[node name="ItemDescription" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Body/Details/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.68, 0.77, 0.72, 0.96)
+theme_override_font_sizes/font_size = 14
+text = "Complete Memory Matrix to recover your first Memory Fragment."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Root/InventoryCenter/InventoryPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InventoryCount" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.53, 0.68, 0.61, 0.88)
+theme_override_font_sizes/font_size = 11
+text = "0 / 12 SLOTS USED"
+
+[node name="Hint" type="Label" parent="Root/InventoryCenter/InventoryPanel/Content/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "I / ESC — CLOSE"
+horizontal_alignment = 2
+
+[node name="StatsCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StatsPanel" type="PanelContainer" parent="Root/StatsCenter"]
+custom_minimum_size = Vector2(680, 480)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/StatsCenter/StatsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/StatsCenter/StatsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LeftSpacer" type="Control" parent="Root/StatsCenter/StatsPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/StatsCenter/StatsPanel/Content/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 25
+text = "WAYFARER'S RECORD"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/StatsCenter/StatsPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+tooltip_text = "Close"
+theme_override_font_sizes/font_size = 19
+text = "×"
+
+[node name="Subtitle" type="Label" parent="Root/StatsCenter/StatsPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "THE ISLAND REMEMBERS WHAT YOU HAVE DONE"
+horizontal_alignment = 1
+
+[node name="Progress" type="GridContainer" parent="Root/StatsCenter/StatsPanel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 14
+
+[node name="ChapterLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "CURRENT CHAPTER"
+vertical_alignment = 1
+
+[node name="ChapterValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "CHAPTER I — THE ORIGIN"
+vertical_alignment = 1
+
+[node name="CoreLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "ORIGIN CORE"
+vertical_alignment = 1
+
+[node name="CoreValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "Dormant"
+vertical_alignment = 1
+
+[node name="FragmentLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "MEMORY FRAGMENTS"
+vertical_alignment = 1
+
+[node name="FragmentValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "0"
+vertical_alignment = 1
+
+[node name="MatrixLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "MEMORY MATRIX"
+vertical_alignment = 1
+
+[node name="MatrixValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "Not yet completed"
+vertical_alignment = 1
+
+[node name="FlightLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "ECHO FLIGHT"
+vertical_alignment = 1
+
+[node name="FlightValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "Not yet completed"
+vertical_alignment = 1
+
+[node name="AurenLabel" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(210, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "AUREN"
+vertical_alignment = 1
+
+[node name="AurenValue" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Progress"]
+custom_minimum_size = Vector2(360, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "Not yet awakened"
+vertical_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Root/StatsCenter/StatsPanel/Content"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Root/StatsCenter/StatsPanel/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "TAB — RECORD     ·     ESC — CLOSE"
+horizontal_alignment = 1
+
+[node name="NewJourneyButton" type="Button" parent="Root/StatsCenter/StatsPanel/Content/Footer"]
+custom_minimum_size = Vector2(124, 28)
+layout_mode = 2
+tooltip_text = "Confirm before starting a new game and erasing local progress."
+text = "NEW JOURNEY"
+
+[node name="NewJourneyConfirmation" type="ConfirmationDialog" parent="."]
+title = "Begin a New Journey?"
+dialog_text = "This will erase your saved progress and restart the game. This cannot be undone."
+ok_button_text = "Begin Again"
+cancel_button_text = "Keep Progress"
+
+[node name="QuestsCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="QuestsPanel" type="PanelContainer" parent="Root/QuestsCenter"]
+custom_minimum_size = Vector2(760, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/QuestsCenter/QuestsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/QuestsCenter/QuestsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LeftSpacer" type="Control" parent="Root/QuestsCenter/QuestsPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 25
+text = "QUEST JOURNAL"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/QuestsCenter/QuestsPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+tooltip_text = "Close"
+theme_override_font_sizes/font_size = 19
+text = "×"
+
+[node name="Subtitle" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "THE THREADS OF YOUR JOURNEY"
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Root/QuestsCenter/QuestsPanel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="QuestListPanel" type="PanelContainer" parent="Root/QuestsCenter/QuestsPanel/Content/Body"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_details")
+
+[node name="ListContent" type="VBoxContainer" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestListPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ListHeading" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestListPanel/ListContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "KNOWN JOURNEYS"
+
+[node name="QuestList" type="VBoxContainer" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestListPanel/ListContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 7
+
+[node name="QuestDetailsPanel" type="PanelContainer" parent="Root/QuestsCenter/QuestsPanel/Content/Body"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_details")
+
+[node name="DetailsContent" type="VBoxContainer" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="QuestName" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "The Forgotten Pattern"
+autowrap_mode = 3
+
+[node name="QuestStatus" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.78, 0.59, 1)
+theme_override_font_sizes/font_size = 11
+text = "ACTIVE"
+
+[node name="Separator" type="HSeparator" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+
+[node name="QuestDescription" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.77, 0.72, 0.96)
+theme_override_font_sizes/font_size = 14
+text = "A dormant rune holds a fragment of the island's past."
+autowrap_mode = 3
+
+[node name="ObjectiveHeading" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.67, 0.51, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "OBJECTIVE"
+
+[node name="QuestObjective" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 15
+text = "Complete the Memory Matrix at the Memory Rune."
+autowrap_mode = 3
+
+[node name="QuestProgress" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.76, 0.68, 0.45, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "PROGRESS  0 / 1"
+vertical_alignment = 2
+
+[node name="Footer" type="Label" parent="Root/QuestsCenter/QuestsPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "J / ESC — CLOSE"
+horizontal_alignment = 1
+
+[node name="ExpansionCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ExpansionPanel" type="PanelContainer" parent="Root/ExpansionCenter"]
+custom_minimum_size = Vector2(620, 370)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/ExpansionCenter/ExpansionPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LeftSpacer" type="Control" parent="Root/ExpansionCenter/ExpansionPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 24
+text = "THE WESTERN REACH"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/ExpansionCenter/ExpansionPanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+tooltip_text = "Close"
+theme_override_font_sizes/font_size = 19
+text = "×"
+
+[node name="Subtitle" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "A NEW LANDMARK FOR THE ISLAND"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.62, 0.57, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "LOCKED"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 17
+text = "A quiet shrine marks land that may one day join the island."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Requirement" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.68, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "Restore the Origin Core and complete Echo Flight to awaken this growth."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="ExpandButton" type="Button" parent="Root/ExpansionCenter/ExpansionPanel/Content/Actions"]
+custom_minimum_size = Vector2(190, 38)
+layout_mode = 2
+text = "EXPANSION LOCKED"
+
+[node name="LaterButton" type="Button" parent="Root/ExpansionCenter/ExpansionPanel/Content/Actions"]
+custom_minimum_size = Vector2(132, 38)
+layout_mode = 2
+text = "LATER"
+
+[node name="Hint" type="Label" parent="Root/ExpansionCenter/ExpansionPanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "ESC — CLOSE"
+horizontal_alignment = 1

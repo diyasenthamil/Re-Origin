@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/echo_flight_player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_flight_player"]
+radius = 12.0
+height = 38.0
+
+[node name="FlightPlayer" type="CharacterBody2D"]
+z_index = 15
+collision_layer = 2
+collision_mask = 2
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_flight_player")

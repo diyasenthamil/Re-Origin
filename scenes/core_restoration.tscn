@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core_restoration.gd" id="1_restoration"]
+
+[node name="CoreRestoration" type="CanvasLayer"]
+layer = 40
+visible = false
+script = ExtResource("1_restoration")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.004, 0.016, 0.031, 0)
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Story" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(760, 116)
+alignment = 1
+theme_override_constants/separation = 12
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="CenterContainer/Story"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.71, 0.48, 0.96)
+theme_override_font_sizes/font_size = 12
+text = "THE ORIGIN CORE"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="CenterContainer/Story"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.92, 0.83, 1)
+theme_override_font_sizes/font_size = 24
+text = "A forgotten memory returns."
+horizontal_alignment = 1
+autowrap_mode = 3

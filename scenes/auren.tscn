@@ -1,0 +1,119 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/auren.gd" id="1_auren"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+bg_color = Color(0.012, 0.035, 0.043, 0.96)
+border_color = Color(0.47, 0.68, 0.52, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+
+[node name="Auren" type="Node2D"]
+z_index = 4
+script = ExtResource("1_auren")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="ChapterIntro" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="UI/ChapterIntro"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.004, 0.016, 0.031, 0.32)
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/ChapterIntro"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="UI/ChapterIntro/CenterContainer"]
+custom_minimum_size = Vector2(800, 112)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+mouse_filter = 2
+
+[node name="ChapterTitle" type="Label" parent="UI/ChapterIntro/CenterContainer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.75, 0.49, 1)
+theme_override_font_sizes/font_size = 16
+text = "CHAPTER III — THE FIRST PRESENCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IntroMessage" type="Label" parent="UI/ChapterIntro/CenterContainer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.91, 0.84, 1)
+theme_override_font_sizes/font_size = 22
+text = "A quiet presence gathers at the island's edge."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DialoguePanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -215.0
+offset_right = 380.0
+offset_bottom = -42.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="UI/DialoguePanel"]
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Speaker" type="Label" parent="UI/DialoguePanel/Content"]
+theme_override_colors/font_color = Color(0.78, 0.71, 0.49, 1)
+theme_override_font_sizes/font_size = 13
+text = "AUREN"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="UI/DialoguePanel/Content"]
+custom_minimum_size = Vector2(0, 60)
+theme_override_colors/font_color = Color(0.88, 0.91, 0.84, 1)
+theme_override_font_sizes/font_size = 19
+text = "You... awakened it."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AdvanceHint" type="Label" parent="UI/DialoguePanel/Content"]
+theme_override_colors/font_color = Color(0.56, 0.72, 0.66, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "E / SPACE — CONTINUE     ·     ESC — CLOSE"
+horizontal_alignment = 1
+

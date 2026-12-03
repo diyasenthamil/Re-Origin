@@ -1,0 +1,272 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/opening_sequence.gd" id="4_opening_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/memory_relic.tscn" id="5_memory_relic"]
+[ext_resource type="PackedScene" path="res://scenes/memory_matrix.tscn" id="6_memory_matrix"]
+[ext_resource type="Script" path="res://scripts/session_state.gd" id="7_session_state"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight_marker.tscn" id="8_echo_marker"]
+[ext_resource type="PackedScene" path="res://scenes/echo_flight.tscn" id="9_echo_flight"]
+[ext_resource type="PackedScene" path="res://scenes/core_restoration.tscn" id="10_core_restoration"]
+[ext_resource type="PackedScene" path="res://scenes/auren.tscn" id="11_auren"]
+[ext_resource type="PackedScene" path="res://scenes/empty_portal.tscn" id="12_empty_portal"]
+[ext_resource type="PackedScene" path="res://scenes/player_menus.tscn" id="13_player_menus"]
+[ext_resource type="Script" path="res://scripts/world_interactions.gd" id="14_world_interactions"]
+[ext_resource type="Script" path="res://scripts/quest_system.gd" id="15_quest_system"]
+[ext_resource type="Script" path="res://scripts/island_expansion.gd" id="16_island_expansion"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_narrative"]
+bg_color = Color(0.012, 0.035, 0.043, 0.94)
+border_color = Color(0.4, 0.6, 0.45, 0.75)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+
+[node name="ReOrigin" type="Node2D"]
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Sky" type="ColorRect" parent="Backdrop"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+material = SubResource("ShaderMaterial_sky")
+
+[node name="World" type="Node2D" parent="."]
+script = ExtResource("1_world")
+
+[node name="MemoryRelic" parent="." instance=ExtResource("5_memory_relic")]
+position = Vector2(-250, 150)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(-130, 102)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="Interface"]
+offset_left = 48.0
+offset_top = 34.0
+offset_right = 370.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(0.82, 0.83, 0.7, 0.95)
+theme_override_font_sizes/font_size = 22
+text = "RE:ORIGIN"
+
+[node name="Subtitle" type="Label" parent="Interface"]
+offset_left = 49.0
+offset_top = 65.0
+offset_right = 370.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.52, 0.69, 0.65, 0.88)
+theme_override_font_sizes/font_size = 12
+text = "THE AWAKENING"
+
+[node name="Controls" type="Label" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -54.0
+offset_right = 500.0
+offset_bottom = -28.0
+theme_override_colors/font_color = Color(0.7, 0.77, 0.69, 0.82)
+theme_override_font_sizes/font_size = 14
+text = "WASD / ARROWS MOVE    I INVENTORY    TAB STATUS"
+
+[node name="ContextPrompt" type="Label" parent="Interface"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -94.0
+offset_right = 280.0
+offset_bottom = -56.0
+theme_override_colors/font_color = Color(0.82, 0.83, 0.7, 0.95)
+theme_override_font_sizes/font_size = 17
+text = "E — Interact"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NarrativePanel" type="PanelContainer" parent="Interface"]
+visible = false
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -178.0
+offset_right = 340.0
+offset_bottom = -58.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_narrative")
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="Interface/NarrativePanel"]
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="Interface/NarrativePanel/Content"]
+theme_override_colors/font_color = Color(0.76, 0.68, 0.45, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "A WHISPER FROM THE CORE"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Interface/NarrativePanel/Content"]
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 18
+text = "Something within the Core stirs..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SessionState" type="Node" parent="."]
+script = ExtResource("7_session_state")
+
+[node name="QuestSystem" type="Node" parent="."]
+script = ExtResource("15_quest_system")
+
+[node name="MemoryMatrix" parent="." instance=ExtResource("6_memory_matrix")]
+
+[node name="EchoFlight" parent="." instance=ExtResource("9_echo_flight")]
+
+[node name="EchoFlightMarker" parent="." instance=ExtResource("8_echo_marker")]
+position = Vector2(-50, 190)
+
+[node name="Auren" parent="." instance=ExtResource("11_auren")]
+position = Vector2(374, 101)
+
+[node name="EmptyPortal" parent="." instance=ExtResource("12_empty_portal")]
+position = Vector2(230, 160)
+
+[node name="OpeningSequence" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("4_opening_sequence")
+
+[node name="CoreRestoration" parent="." instance=ExtResource("10_core_restoration")]
+
+[node name="PlayerMenus" parent="." instance=ExtResource("13_player_menus")]
+
+[node name="IslandExpansion" type="Node2D" parent="."]
+position = Vector2(88, 186)
+script = ExtResource("16_island_expansion")
+
+[node name="WorldInteractions" type="Node" parent="."]
+script = ExtResource("14_world_interactions")
+
+[node name="BlackOverlay" type="ColorRect" parent="OpeningSequence"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+mouse_filter = 2
+
+[node name="ChapterTitle" type="Control" parent="OpeningSequence"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChapterLabel" type="Label" parent="OpeningSequence/ChapterTitle"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -52.0
+offset_right = 180.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(0.76, 0.68, 0.45, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "CHAPTER I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChapterName" type="Label" parent="OpeningSequence/ChapterTitle"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -20.0
+offset_right = 280.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.87, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 28
+text = "THE ORIGIN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleSkipHint" type="Label" parent="OpeningSequence/ChapterTitle"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -76.0
+offset_right = 180.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(0.65, 0.74, 0.7, 0.72)
+theme_override_font_sizes/font_size = 12
+text = "ENTER / SPACE TO SKIP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Narration" type="Control" parent="OpeningSequence"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Line" type="Label" parent="OpeningSequence/Narration"]
+anchor_left = 0.5
+anchor_top = 0.68
+anchor_right = 0.5
+anchor_bottom = 0.68
+offset_left = -530.0
+offset_top = -58.0
+offset_right = 530.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.87, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 22
+text = "There was nothing."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NarrationSkipHint" type="Label" parent="OpeningSequence/Narration"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -76.0
+offset_right = 180.0
+offset_bottom = -48.0
+theme_override_colors/font_color = Color(0.65, 0.74, 0.7, 0.72)
+theme_override_font_sizes/font_size = 12
+text = "ENTER / SPACE TO SKIP"
+horizontal_alignment = 1
+vertical_alignment = 1
