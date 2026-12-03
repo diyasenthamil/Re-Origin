@@ -27,9 +27,35 @@ func get_quests() -> Array[Dictionary]:
 		session_state.get("auren_first_conversation_completed")
 	)
 	var portal_inspected := bool(session_state.get("portal_inspected"))
+	var hollow_quest_started := bool(session_state.get("hollow_heart_quest_started"))
+	var hollow_guardian_spoken := bool(session_state.get("hollow_guardian_spoken"))
+	var hollow_core_restored := bool(session_state.get("hollow_core_restored"))
+	var hollow_quest_available := (
+		hollow_quest_started
+		or (
+			RealmTransition.current_realm == RealmTransition.VERDANT_HOLLOW_REALM_ID
+			and bool(session_state.get("verdant_hollow_visited"))
+		)
+	)
+	var stabilized_roots := int(session_state.call("get_stabilized_hollow_root_count"))
 	var core_quest_status := STATUS_LOCKED
 	var auren_quest_status := STATUS_LOCKED
 	var portal_quest_status := STATUS_LOCKED
+	var hollow_objective := "Speak to the trapped guardian."
+	var hollow_progress := 0
+	var hollow_progress_total := 1
+
+	if hollow_core_restored:
+		hollow_objective = "The Mystical Core is restored and the guardian is free."
+		hollow_progress = 1
+	elif hollow_guardian_spoken:
+		hollow_objective = (
+			"Discover what is weakening the Mystical Core."
+			if stabilized_roots < 3
+			else "Awaken the Mossy Wave Stone to restore the Heart."
+		)
+		hollow_progress = stabilized_roots
+		hollow_progress_total = 3
 
 	if matrix_completed:
 		core_quest_status = STATUS_ACTIVE
@@ -84,6 +110,15 @@ func get_quests() -> Array[Dictionary]:
 			"Step through the portal into Verdant Hollow.",
 			portal_quest_status,
 			1 if portal_inspected else 0
+		),
+		make_quest(
+			&"heart_of_the_hollow",
+			"THE HEART OF THE HOLLOW",
+			"An ancient guardian is bound to the Mystical Core. Discover what is draining the tree's life and find a way to free them.",
+			hollow_objective,
+			STATUS_COMPLETED if hollow_core_restored else STATUS_ACTIVE if hollow_quest_available else STATUS_LOCKED,
+			hollow_progress,
+			1 if hollow_core_restored else hollow_progress_total
 		)
 	]
 
@@ -94,9 +129,11 @@ func make_quest(
 	short_description: String,
 	objective: String,
 	status: String,
-	progress: int
+	progress: int,
+	progress_total: int = 1
 ) -> Dictionary:
-	var clamped_progress := clampi(progress, 0, 1)
+	var safe_total := maxi(progress_total, 1)
+	var clamped_progress := clampi(progress, 0, safe_total)
 	return {
 		"id": quest_id,
 		"name": quest_name,
@@ -104,12 +141,21 @@ func make_quest(
 		"objective": objective,
 		"status": status,
 		"progress": clamped_progress,
-		"progress_total": 1,
+		"progress_total": safe_total,
 		"is_complete": status == STATUS_COMPLETED
 	}
 
 
 func get_tracker_quest() -> Dictionary:
+	if (
+		RealmTransition.current_realm == RealmTransition.VERDANT_HOLLOW_REALM_ID
+		and (
+			bool(session_state.get("hollow_heart_quest_started"))
+			or bool(session_state.get("verdant_hollow_visited"))
+		)
+	):
+		return get_quest(&"heart_of_the_hollow")
+
 	var first_locked_quest: Dictionary = {}
 	for quest in get_quests():
 		var status := String(quest["status"])

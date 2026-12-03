@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Shader" path="res://shaders/verdant_sky.gdshader" id="1_sky"]
 [ext_resource type="Script" path="res://scripts/verdant_hollow.gd" id="2_world"]
@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://scripts/quest_system.gd" id="6_quest_system"]
 [ext_resource type="PackedScene" path="res://scenes/player_menus.tscn" id="7_player_menus"]
 [ext_resource type="Script" path="res://scripts/world_interactions.gd" id="8_world_interactions"]
+[ext_resource type="Script" path="res://scripts/hollow_bound_npc.gd" id="9_bound_npc"]
+[ext_resource type="Script" path="res://scripts/hollow_root_node.gd" id="10_hollow_root"]
+[ext_resource type="Script" path="res://scripts/mossy_wave_stone.gd" id="11_mossy_wave_stone"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_verdant_sky"]
 shader = ExtResource("1_sky")
@@ -27,6 +30,25 @@ content_margin_left = 24.0
 content_margin_top = 16.0
 content_margin_right = 24.0
 content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_prompt"]
+bg_color = Color(0.008, 0.028, 0.038, 0.94)
+border_color = Color(0.31, 0.71, 0.54, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_waystone_interaction"]
+radius = 72.0
 
 [node name="VerdantHollow" type="Node2D"]
 
@@ -60,6 +82,39 @@ idle_energy_level = 0.24
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector2(-425, 52)
+
+[node name="BoundStranger" type="Node2D" parent="."]
+position = Vector2(42, -18)
+z_index = 4
+script = ExtResource("9_bound_npc")
+
+[node name="MossyWaveStone" type="Node2D" parent="."]
+position = Vector2(560, 72)
+z_index = 4
+script = ExtResource("11_mossy_wave_stone")
+
+[node name="InteractionArea" type="Area2D" parent="MossyWaveStone"]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MossyWaveStone/InteractionArea"]
+shape = SubResource("CircleShape2D_waystone_interaction")
+
+[node name="FracturedRootWest" type="Node2D" parent="."]
+position = Vector2(-144, 57)
+z_index = 2
+script = ExtResource("10_hollow_root")
+
+[node name="FracturedRootEast" type="Node2D" parent="."]
+position = Vector2(148, 58)
+z_index = 2
+script = ExtResource("10_hollow_root")
+root_index = 1
+
+[node name="FracturedRootSouth" type="Node2D" parent="."]
+position = Vector2(0, 113)
+z_index = 2
+script = ExtResource("10_hollow_root")
+root_index = 2
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
@@ -122,6 +177,34 @@ offset_right = 340.0
 offset_bottom = -58.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_narrative")
 mouse_filter = 2
+
+[node name="QuestPromptPanel" type="PanelContainer" parent="Interface"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 112.0
+offset_right = 280.0
+offset_bottom = 178.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_quest_prompt")
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="Interface/QuestPromptPanel"]
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Interface/QuestPromptPanel/Content"]
+theme_override_colors/font_color = Color(0.72, 0.86, 0.64, 1)
+theme_override_font_sizes/font_size = 11
+text = "THE HEART OF THE HOLLOW"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Interface/QuestPromptPanel/Content"]
+theme_override_colors/font_color = Color(0.85, 0.90, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+text = "Calm the fractured roots around the Mystical Core."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Content" type="VBoxContainer" parent="Interface/NarrativePanel"]
 theme_override_constants/separation = 8

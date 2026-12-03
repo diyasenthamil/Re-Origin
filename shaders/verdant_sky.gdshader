@@ -23,8 +23,8 @@ float value_noise(vec2 point) {
 void fragment() {
 	vec2 uv = UV;
 	vec3 sky = mix(
-		vec3(0.016, 0.048, 0.078),
-		vec3(0.010, 0.020, 0.050),
+		vec3(0.020, 0.072, 0.092),
+		vec3(0.012, 0.030, 0.058),
 		smoothstep(0.0, 1.0, uv.y)
 	);
 
@@ -33,9 +33,12 @@ void fragment() {
 	float teal_horizon = exp(-abs(uv.y - 0.64) * 5.2);
 	float gold_canopy = exp(-distance(uv - drift * 0.6, vec2(0.76, 0.24)) * 6.8);
 
-	sky += vec3(0.018, 0.110, 0.088) * emerald_haze;
-	sky += vec3(0.014, 0.072, 0.068) * teal_horizon * 0.7;
+	sky += vec3(0.023, 0.122, 0.096) * emerald_haze;
+	sky += vec3(0.017, 0.082, 0.074) * teal_horizon * 0.72;
 	sky += vec3(0.078, 0.058, 0.020) * gold_canopy;
+
+	float forest_glow = exp(-distance(uv + drift * 0.4, vec2(0.50, 0.53)) * 3.1);
+	sky += vec3(0.014, 0.040, 0.047) * forest_glow;
 
 	float beam_coord = uv.x * 4.5 + uv.y * 1.4 - TIME * 0.015;
 	float light_shaft = smoothstep(0.55, 0.95, sin(beam_coord) * 0.5 + 0.5);
@@ -46,7 +49,7 @@ void fragment() {
 	float mist_shape = value_noise(mist_uv);
 	float mist_density = smoothstep(0.50, 0.74, mist_shape);
 	float mist_band = smoothstep(0.22, 0.38, uv.y) * (1.0 - smoothstep(0.68, 0.88, uv.y));
-	sky = mix(sky, vec3(0.07, 0.22, 0.20), mist_density * mist_band * 0.22);
+	sky = mix(sky, vec3(0.075, 0.24, 0.21), mist_density * mist_band * 0.24);
 
 	vec2 cell = floor(uv * vec2(140.0, 84.0));
 	float star = step(0.992, hash21(cell));

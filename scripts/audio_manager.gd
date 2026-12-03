@@ -141,6 +141,16 @@ func set_core_hum_enabled(enabled: bool) -> void:
 		core_hum_target_db = -60.0
 
 
+func fade_audio_for_transition(duration: float = 0.18) -> void:
+	core_hum_target_db = -60.0
+	var fade := create_tween().set_parallel(true)
+	if is_instance_valid(ambience_player) and ambience_player.is_playing():
+		fade.tween_property(ambience_player, "volume_db", -60.0, duration)
+	for voice in sfx_players:
+		if voice.is_playing():
+			fade.tween_property(voice, "volume_db", -60.0, duration)
+
+
 func play_rune_tone(rune_index: int, pitch_scale: float = 1.0) -> void:
 	var safe_index := clampi(rune_index, 0, 3)
 	var effect_name := StringName("rune_%d" % safe_index)

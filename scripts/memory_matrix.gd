@@ -73,6 +73,8 @@ func queue_responsive_layout() -> void:
 
 
 func apply_responsive_layout() -> void:
+	if not is_inside_tree() or get_viewport() == null:
+		return
 	if panel.size.x <= 0.0 or panel.size.y <= 0.0:
 		return
 

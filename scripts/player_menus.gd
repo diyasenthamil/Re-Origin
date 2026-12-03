@@ -11,7 +11,8 @@ enum MenuType {
 const INVENTORY_SLOT_COUNT := 12
 const MENU_VIEWPORT_INSET := Vector2(48.0, 48.0)
 const INVENTORY_ITEM_ICON_PATHS := {
-	"memory_fragment": "res://assets/ui/memory_fragment.svg"
+	"memory_fragment": "res://assets/ui/memory_fragment.svg",
+	"heart_fragment": "res://assets/ui/heart_fragment.svg"
 }
 const RELEASE_KEYS := [
 	KEY_ESCAPE, KEY_E, KEY_I, KEY_TAB, KEY_SPACE,
@@ -738,6 +739,8 @@ func queue_responsive_layout() -> void:
 
 
 func apply_responsive_layout() -> void:
+	if not is_inside_tree() or get_viewport() == null:
+		return
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var available_size := Vector2(
 		maxf(viewport_size.x - MENU_VIEWPORT_INSET.x, 1.0),

@@ -2,7 +2,8 @@ extends Node2D
 
 const INTERACTION_RADIUS := 52.0
 const PROXIMITY_CUE_COOLDOWN_MSEC := 2200
-const ACTIVATION_DURATION := 1.25
+const ACTIVATION_DURATION := 1.7
+const PLAYER_PULL_DURATION := 0.42
 
 @export var destination_realm: StringName = &"verdant_hollow"
 @export var destination_scene_path: String = "res://scenes/verdant_hollow.tscn"
@@ -144,17 +145,17 @@ func begin_portal_activation() -> void:
 	is_activating = true
 	is_selected_target = false
 	activation_progress = 0.0
+	var show_arrival_intro := false
 	if is_instance_valid(player):
 		player.velocity = Vector2.ZERO
 		player.set_physics_process(false)
 
 	if is_instance_valid(session_state):
 		if destination_realm == RealmTransition.VERDANT_HOLLOW_REALM_ID:
+			show_arrival_intro = not bool(session_state.get("verdant_hollow_visited"))
 			session_state.call("mark_portal_inspected")
 			session_state.call("mark_verdant_hollow_visited")
 
-	AudioManager.play_sfx(&"core_pulse", -15.0, 1.08)
-	AudioManager.play_sfx(&"auren_emerge", -19.0, 1.12)
 	if is_instance_valid(portal_particles):
 		portal_particles.emitting = true
 
@@ -165,24 +166,52 @@ func begin_portal_activation() -> void:
 		1.0,
 		ACTIVATION_DURATION
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	activation_tween.tween_callback(_play_mid_activation_chime).set_delay(0.45)
+	var rising_audio := create_tween().set_parallel(true)
+	rising_audio.tween_callback(_play_activation_pulse.bind(-20.0, 0.78)).set_delay(0.04)
+	rising_audio.tween_callback(_play_activation_pulse.bind(-18.0, 0.92)).set_delay(0.58)
+	rising_audio.tween_callback(_play_activation_pulse.bind(-16.0, 1.08)).set_delay(1.12)
+	rising_audio.tween_callback(_play_mid_activation_chime).set_delay(1.42)
 
 	await activation_tween.finished
-	AudioManager.play_sfx(&"core_interact", -21.0, 1.18)
+	if is_instance_valid(player):
+		var pull_tween := create_tween()
+		pull_tween.tween_property(
+			player,
+			"global_position",
+			global_position + Vector2(0.0, -22.0),
+			PLAYER_PULL_DURATION
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		await pull_tween.finished
 
+	var transition_pitch := 1.18 if destination_realm == RealmTransition.VERDANT_HOLLOW_REALM_ID else 0.86
+	AudioManager.play_sfx(&"core_interact", -21.0, transition_pitch)
 	await RealmTransition.begin_realm_transition(
 		destination_realm,
 		destination_scene_path,
 		custom_spawn_position,
 		use_custom_spawn,
-		session_state
+		session_state,
+		show_arrival_intro
 	)
 	is_activating = false
 
 
+func _play_activation_pulse(volume_db: float, pitch_scale: float) -> void:
+	if not is_inside_tree():
+		return
+	var pitch := pitch_scale
+	if destination_realm != RealmTransition.VERDANT_HOLLOW_REALM_ID:
+		pitch = 1.12 - (pitch_scale - 0.78)
+	var effect := &"core_pulse" if pitch_scale < 0.9 else &"rune_wrong"
+	AudioManager.play_sfx(effect, volume_db, pitch)
+
+
 func _play_mid_activation_chime() -> void:
 	if is_inside_tree():
-		AudioManager.play_sfx(&"echo_collect", -18.0, 0.94)
+		if destination_realm == RealmTransition.VERDANT_HOLLOW_REALM_ID:
+			AudioManager.play_sfx(&"rune_wrong", -17.0, 1.32)
+		else:
+			AudioManager.play_sfx(&"core_pulse", -19.0, 0.82)
 
 
 func _draw() -> void:

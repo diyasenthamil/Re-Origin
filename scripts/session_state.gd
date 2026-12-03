@@ -13,6 +13,11 @@ var auren_first_conversation_completed := false
 var portal_inspected := false
 var island_extension_installed := false
 var verdant_hollow_visited := false
+var hollow_heart_quest_started := false
+var hollow_guardian_spoken := false
+var hollow_root_mask := 0
+var hollow_core_restored := false
+var heart_fragment_awarded := false
 var loaded_from_save := false
 
 
@@ -76,6 +81,15 @@ func apply_progression(progression: Dictionary) -> void:
 	portal_inspected = saved_bool(progression, "portal_inspected")
 	island_extension_installed = saved_bool(progression, "island_extension_installed")
 	verdant_hollow_visited = saved_bool(progression, "verdant_hollow_visited")
+	hollow_heart_quest_started = saved_bool(progression, "hollow_heart_quest_started")
+	hollow_guardian_spoken = (
+		saved_bool(progression, "hollow_guardian_spoken")
+		if progression.has("hollow_guardian_spoken")
+		else hollow_heart_quest_started
+	)
+	hollow_root_mask = clampi(saved_int(progression, "hollow_root_mask"), 0, 7)
+	hollow_core_restored = saved_bool(progression, "hollow_core_restored")
+	heart_fragment_awarded = saved_bool(progression, "heart_fragment_awarded")
 
 
 func export_state() -> Dictionary:
@@ -90,7 +104,12 @@ func export_state() -> Dictionary:
 		"auren_first_conversation_completed": auren_first_conversation_completed,
 		"portal_inspected": portal_inspected,
 		"island_extension_installed": island_extension_installed,
-		"verdant_hollow_visited": verdant_hollow_visited
+		"verdant_hollow_visited": verdant_hollow_visited,
+		"hollow_heart_quest_started": hollow_heart_quest_started,
+		"hollow_guardian_spoken": hollow_guardian_spoken,
+		"hollow_root_mask": hollow_root_mask,
+		"hollow_core_restored": hollow_core_restored,
+		"heart_fragment_awarded": heart_fragment_awarded
 	}
 
 
@@ -152,6 +171,14 @@ func get_inventory_items() -> Array[Dictionary]:
 			"quantity": memory_fragments,
 			"icon_id": "memory_fragment",
 			"description": "A recovered shard of the island's past. The Origin Core needed it to awaken."
+		})
+	if heart_fragment_awarded:
+		items.append({
+			"id": "heart_fragment",
+			"name": "Heart Fragment",
+			"quantity": 1,
+			"icon_id": "heart_fragment",
+			"description": "A living shard of the Mystical Core, given by the freed guardian."
 		})
 	return items
 
@@ -217,6 +244,71 @@ func mark_verdant_hollow_visited() -> void:
 	verdant_hollow_visited = true
 	SaveManager.request_save()
 	notify_progression_changed()
+
+
+func begin_hollow_heart_quest() -> bool:
+	if hollow_heart_quest_started:
+		return false
+	hollow_heart_quest_started = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
+func mark_hollow_guardian_spoken() -> bool:
+	if hollow_guardian_spoken:
+		return false
+	hollow_guardian_spoken = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
+func is_hollow_root_stabilized(root_index: int) -> bool:
+	return (
+		root_index >= 0
+		and root_index < 3
+		and (hollow_root_mask & (1 << root_index)) != 0
+	)
+
+
+func stabilize_hollow_root(root_index: int) -> bool:
+	if (
+		not hollow_heart_quest_started
+		or root_index < 0
+		or root_index >= 3
+		or is_hollow_root_stabilized(root_index)
+	):
+		return false
+
+	hollow_root_mask |= 1 << root_index
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
+func get_stabilized_hollow_root_count() -> int:
+	var count := 0
+	for root_index in range(3):
+		if is_hollow_root_stabilized(root_index):
+			count += 1
+	return count
+
+
+func restore_hollow_core() -> bool:
+	if (
+		hollow_core_restored
+		or heart_fragment_awarded
+		or not hollow_guardian_spoken
+		or get_stabilized_hollow_root_count() < 3
+	):
+		return false
+
+	hollow_core_restored = true
+	heart_fragment_awarded = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
 
 
 func install_island_extension() -> bool:
