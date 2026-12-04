@@ -93,11 +93,11 @@ func get_quests() -> Array[Dictionary]:
 	if portal_inspected:
 		portal_quest_status = STATUS_COMPLETED
 
-	return [
+	var quests := [
 		make_quest(
 			&"remember_the_rune",
 			"The Forgotten Pattern",
-			"A dormant rune holds a fragment of the island's past.",
+			"The worlds have fractured, and the island remembers what was lost. Recover a memory to learn how the Origin can begin again.",
 			"Complete the Memory Matrix at the Memory Rune.",
 			STATUS_COMPLETED if matrix_completed else STATUS_ACTIVE,
 			1 if matrix_completed else 0
@@ -105,7 +105,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"restore_the_core",
 			"Awaken the Origin Core",
-			"The recovered memory may be enough to stir the Core.",
+			"The Origin Core can bring life back to this broken world, but it needs the memory you recovered.",
 			"Carry the Memory Fragment to the Origin Core and restore it.",
 			core_quest_status,
 			1 if core_restored else 0
@@ -113,7 +113,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"echo_flight",
 			"Gather the Echoes",
-			"An old flight path still glimmers above the island.",
+			"Echoes of the island's past still drift through the fractured sky. Gather them before they fade.",
 			"Complete Echo Flight and guide all five Echoes home.",
 			STATUS_COMPLETED if flight_completed else STATUS_ACTIVE,
 			1 if flight_completed else 0
@@ -121,7 +121,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"meet_auren",
 			"A Presence in the Clouds",
-			"Auren may remember what the Core has forgotten.",
+			"Auren carries fragments of a memory older than the Core. Perhaps they can reveal what lies beyond the clouds.",
 			"Speak with Auren after the Core is restored.",
 			auren_quest_status,
 			1 if auren_conversation_completed else 0
@@ -129,7 +129,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"inspect_the_gate",
 			"Beyond the Ancient Gate",
-			"The restored island awakens an ancient stone portal.",
+			"The restored Core has awakened a passage to another fractured world. Follow its echo.",
 			"Step through the portal into Verdant Hollow.",
 			portal_quest_status,
 			1 if portal_inspected else 0
@@ -137,7 +137,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"heart_of_the_hollow",
 			"THE HEART OF THE HOLLOW",
-			"An ancient guardian is bound to the Mystical Core. Discover what is draining the tree's life and find a way to free them.",
+			"The Verdant Guardian is bound to a failing Mystical Core. Restore its life to free them and let the forest recover.",
 			hollow_objective,
 			STATUS_COMPLETED if hollow_core_restored else STATUS_ACTIVE if hollow_quest_available else STATUS_LOCKED,
 			hollow_progress,
@@ -146,7 +146,7 @@ func get_quests() -> Array[Dictionary]:
 		make_quest(
 			&"living_origin",
 			"THE LIVING ORIGIN",
-			"A memory from Verdant Hollow has reached the Origin. Give it a home, then let its power raise a new land beyond the eastern platforms.",
+			"The Heart Fragment carries living memory home. Give it a place at the resource hut so its power can help new land take root.",
 			living_origin_objective,
 			living_origin_status,
 			living_origin_progress,
@@ -161,6 +161,16 @@ func get_quests() -> Array[Dictionary]:
 			0
 		)
 	]
+	if hollow_core_restored:
+		quests.append(make_quest(
+			&"world_memory_forest",
+			"THE FOREST REMEMBERS",
+			"SDG 15 — LIFE ON LAND. Forests support interconnected ecosystems. Biodiversity matters, and restoring damaged ecosystems takes care and responsibility.",
+			"You steadied the fractured roots, restored the Mystical Core, and freed the Verdant Guardian.",
+			STATUS_COMPLETED,
+			1
+		))
+	return quests
 
 
 func make_quest(

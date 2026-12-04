@@ -6,6 +6,9 @@ enum SequenceStage {
 	CHAPTER_FADE_IN,
 	CHAPTER_HOLD,
 	CHAPTER_FADE_OUT,
+	CHAPTER_I_FADE_IN,
+	CHAPTER_I_HOLD,
+	CHAPTER_I_FADE_OUT,
 	NARRATION_FADE_IN,
 	NARRATION_HOLD,
 	NARRATION_FADE_OUT,
@@ -19,14 +22,18 @@ const WORLD_FADE_DURATION := 1.5
 const CHAPTER_FADE_DURATION := 0.8
 const CHAPTER_HOLD_DURATION := 1.8
 const NARRATION_FADE_DURATION := 0.55
-const NARRATION_HOLD_DURATIONS := [2.0, 2.0, 5.2, 2.6]
+const NARRATION_HOLD_DURATIONS := [1.75, 2.1, 2.1, 1.9, 1.8, 1.7, 1.7]
 const SKIP_FADE_DURATION := 0.55
+const TRANSITION_SHADER := preload("res://shaders/realm_transition.gdshader")
 
 const NARRATION_LINES := [
-	"There was nothing.",
-	"Then, a presence.",
-	"You awaken somewhere unfamiliar — a fragment of land suspended in an endless sky.",
-	"At its heart, something waits."
+	"Once, there was a world that gave without end.",
+	"Forests stretched beyond the horizon. Rivers connected every living thing.",
+	"But humanity learned to take... and forgot to restore.",
+	"The forests fell silent. The waters turned. The balance broke.",
+	"And the worlds began to fracture.",
+	"When everything else faded, one light remained.",
+	"A place to begin again."
 ]
 
 var stage := SequenceStage.BLACK_HOLD
@@ -37,9 +44,13 @@ var skip_black_start_alpha := 0.0
 var skip_chapter_start_alpha := 0.0
 var skip_narration_start_alpha := 0.0
 var player: CharacterBody2D
+var distortion_overlay: ColorRect
+var distortion_material: ShaderMaterial
 
 @onready var black_overlay: ColorRect = $BlackOverlay
 @onready var chapter_title: Control = $ChapterTitle
+@onready var chapter_label: Label = $ChapterTitle/ChapterLabel
+@onready var chapter_name: Label = $ChapterTitle/ChapterName
 @onready var narration: Control = $Narration
 @onready var narration_line: Label = $Narration/Line
 @onready var session_state: Node = $"../SessionState"
@@ -51,12 +62,16 @@ func _ready() -> void:
 		push_error("OpeningSequence requires a CharacterBody2D named 'Player' beside it.")
 		set_process(false)
 		return
+	create_distortion_overlay()
+	chapter_label.text = "RE:ORIGIN"
+	chapter_name.text = "THE AWAKENING"
 
 	if bool(session_state.get("loaded_from_save")) or RealmTransition.skip_opening_sequence:
 		stage = SequenceStage.FINISHED
 		set_black_alpha(0.0)
 		chapter_title.hide()
 		narration.hide()
+		distortion_overlay.hide()
 		hide()
 		player.set_physics_process(true)
 		set_process(false)
@@ -68,11 +83,14 @@ func _ready() -> void:
 	set_group_alpha(narration, 0.0)
 	chapter_title.show()
 	narration.show()
+	if bool(RealmTransition.get("restart_overlay_pending")):
+		RealmTransition.call_deferred("release_restart_overlay")
 
 
 func _process(delta: float) -> void:
 	if stage == SequenceStage.FINISHED:
 		return
+	update_collapse_distortion()
 
 	var skip_pressed := (
 		Input.is_key_pressed(KEY_ENTER)
@@ -118,6 +136,24 @@ func advance_sequence(delta: float) -> void:
 			set_group_alpha(chapter_title, 1.0 - eased_progress(CHAPTER_FADE_DURATION))
 			if stage_elapsed >= CHAPTER_FADE_DURATION:
 				set_group_alpha(chapter_title, 0.0)
+				chapter_label.text = "CHAPTER I"
+				chapter_name.text = "THE ORIGIN"
+				enter_stage(SequenceStage.CHAPTER_I_FADE_IN)
+
+		SequenceStage.CHAPTER_I_FADE_IN:
+			set_group_alpha(chapter_title, eased_progress(CHAPTER_FADE_DURATION))
+			if stage_elapsed >= CHAPTER_FADE_DURATION:
+				set_group_alpha(chapter_title, 1.0)
+				enter_stage(SequenceStage.CHAPTER_I_HOLD)
+
+		SequenceStage.CHAPTER_I_HOLD:
+			if stage_elapsed >= CHAPTER_HOLD_DURATION:
+				enter_stage(SequenceStage.CHAPTER_I_FADE_OUT)
+
+		SequenceStage.CHAPTER_I_FADE_OUT:
+			set_group_alpha(chapter_title, 1.0 - eased_progress(CHAPTER_FADE_DURATION))
+			if stage_elapsed >= CHAPTER_FADE_DURATION:
+				set_group_alpha(chapter_title, 0.0)
 				start_narration()
 
 		SequenceStage.NARRATION_FADE_IN:
@@ -136,6 +172,7 @@ func advance_sequence(delta: float) -> void:
 				active_line += 1
 				if active_line < NARRATION_LINES.size():
 					narration_line.text = NARRATION_LINES[active_line]
+					play_narration_cue(active_line)
 					set_group_alpha(narration, 0.0)
 					enter_stage(SequenceStage.NARRATION_FADE_IN)
 				else:
@@ -168,6 +205,7 @@ func begin_skip_fade() -> void:
 func start_narration() -> void:
 	active_line = 0
 	narration_line.text = NARRATION_LINES[active_line]
+	play_narration_cue(active_line)
 	narration.show()
 	set_group_alpha(narration, 0.0)
 	enter_stage(SequenceStage.NARRATION_FADE_IN)
@@ -188,6 +226,7 @@ func gameplay_keys_are_released() -> bool:
 
 func unlock_gameplay() -> void:
 	stage = SequenceStage.FINISHED
+	distortion_overlay.hide()
 	player.set_physics_process(true)
 	hide()
 	set_process(false)
@@ -226,3 +265,49 @@ func set_group_alpha(group: Control, alpha: float) -> void:
 	var modulate := group.modulate
 	modulate.a = alpha
 	group.modulate = modulate
+
+
+func create_distortion_overlay() -> void:
+	distortion_overlay = ColorRect.new()
+	distortion_overlay.name = "CollapseDistortion"
+	distortion_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	distortion_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	distortion_overlay.hide()
+	distortion_material = ShaderMaterial.new()
+	distortion_material.shader = TRANSITION_SHADER
+	distortion_material.set_shader_parameter("fade_alpha", 0.0)
+	distortion_material.set_shader_parameter("fracture_strength", 0.0)
+	distortion_material.set_shader_parameter("vortex_progress", 0.0)
+	distortion_material.set_shader_parameter("rgb_split_strength", 0.0)
+	distortion_material.set_shader_parameter("edge_glitch_strength", 0.0)
+	distortion_material.set_shader_parameter("effect_direction", 1.0)
+	distortion_overlay.material = distortion_material
+	add_child(distortion_overlay)
+	move_child(distortion_overlay, 1)
+
+
+func update_collapse_distortion() -> void:
+	var is_collapse_line := active_line >= 2 and active_line <= 4
+	var is_narrating := stage in [
+		SequenceStage.NARRATION_FADE_IN,
+		SequenceStage.NARRATION_HOLD,
+		SequenceStage.NARRATION_FADE_OUT
+	]
+	distortion_overlay.visible = is_collapse_line and is_narrating
+	if not distortion_overlay.visible:
+		return
+
+	var intensity := 0.16 + sin(Time.get_ticks_msec() * 0.004) * 0.025
+	distortion_material.set_shader_parameter("fracture_strength", intensity)
+	distortion_material.set_shader_parameter("rgb_split_strength", 0.0035)
+	distortion_material.set_shader_parameter("edge_glitch_strength", 0.24)
+
+
+func play_narration_cue(line_index: int) -> void:
+	match line_index:
+		2:
+			AudioManager.play_sfx(&"rune_wrong", -25.0, 0.78)
+		5:
+			AudioManager.play_sfx(&"core_pulse", -23.0, 0.78)
+		6:
+			AudioManager.play_sfx(&"core_restoration", -23.0, 0.82)

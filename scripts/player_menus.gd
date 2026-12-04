@@ -6,7 +6,8 @@ enum MenuType {
 	STATS,
 	QUESTS,
 	EXPANSION,
-	STORAGE
+	STORAGE,
+	PAUSE
 }
 
 const INVENTORY_SLOT_COUNT := 12
@@ -25,6 +26,8 @@ var active_menu := MenuType.NONE
 var is_menu_open := false
 var controls_restoring := false
 var player_was_physics_processing := false
+var restart_in_progress := false
+var time_scale_before_pause := 1.0
 var menu_transition: Tween
 var milestone_tween: Tween
 var inventory_items: Array[Dictionary] = []
@@ -60,6 +63,11 @@ var selected_quest_id := &""
 @onready var stats_close_button: Button = $Root/StatsCenter/StatsPanel/Content/TitleBar/CloseButton
 @onready var new_journey_button: Button = $Root/StatsCenter/StatsPanel/Content/Footer/NewJourneyButton
 @onready var new_journey_confirmation: ConfirmationDialog = $NewJourneyConfirmation
+@onready var pause_center: CenterContainer = $Root/PauseCenter
+@onready var pause_resume_button: Button = $Root/PauseCenter/PausePanel/Content/Buttons/ResumeButton
+@onready var pause_restart_button: Button = $Root/PauseCenter/PausePanel/Content/Buttons/RestartOriginButton
+@onready var pause_quit_button: Button = $Root/PauseCenter/PausePanel/Content/Buttons/QuitButton
+@onready var restart_error_label: Label = $Root/PauseCenter/PausePanel/Content/RestartError
 @onready var quests_center: CenterContainer = $Root/QuestsCenter
 @onready var quests_panel: PanelContainer = $Root/QuestsCenter/QuestsPanel
 @onready var quests_close_button: Button = $Root/QuestsCenter/QuestsPanel/Content/TitleBar/CloseButton
@@ -106,6 +114,7 @@ var selected_quest_id := &""
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	menu_root.hide()
 	sidebar.hide()
 	inventory_center.hide()
@@ -113,6 +122,7 @@ func _ready() -> void:
 	quests_center.hide()
 	expansion_center.hide()
 	storage_center.hide()
+	pause_center.hide()
 	milestone_toast.hide()
 	inventory_sidebar_button.pressed.connect(open_menu.bind(MenuType.INVENTORY))
 	status_sidebar_button.pressed.connect(open_menu.bind(MenuType.STATS))
@@ -127,6 +137,9 @@ func _ready() -> void:
 	storage_deposit_button.pressed.connect(_on_storage_deposit_pressed)
 	new_journey_button.pressed.connect(_on_new_journey_pressed)
 	new_journey_confirmation.confirmed.connect(_on_new_journey_confirmed)
+	pause_resume_button.pressed.connect(close_menu)
+	pause_restart_button.pressed.connect(_on_pause_restart_pressed)
+	pause_quit_button.pressed.connect(_on_pause_quit_pressed)
 	quest_system.quests_changed.connect(_on_quests_changed)
 	configure_sidebar_button(inventory_sidebar_button)
 	configure_sidebar_button(status_sidebar_button)
@@ -138,6 +151,9 @@ func _ready() -> void:
 	configure_expansion_button(expansion_button, true)
 	configure_expansion_button(expansion_later_button, false)
 	configure_expansion_button(storage_deposit_button, true)
+	configure_pause_button(pause_resume_button, false)
+	configure_pause_button(pause_restart_button, true)
+	configure_pause_button(pause_quit_button, false)
 	configure_new_journey_button()
 	configure_quest_journal_button()
 	create_inventory_slots()
@@ -166,7 +182,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var sidebar_is_available := can_open_menu()
-	sidebar.visible = sidebar_is_available or is_menu_open or controls_restoring
+	var pause_menu_open := is_menu_open and active_menu == MenuType.PAUSE
+	sidebar.visible = (
+		(sidebar_is_available or is_menu_open or controls_restoring)
+		and not pause_menu_open
+	)
 	inventory_sidebar_button.disabled = not sidebar_is_available
 	status_sidebar_button.disabled = not sidebar_is_available
 	quest_tracker.visible = sidebar_is_available and not is_menu_open and not controls_restoring
@@ -177,6 +197,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key_event := event as InputEventKey
 	if not key_event.pressed or key_event.echo:
+		return
+	if restart_in_progress:
+		get_viewport().set_input_as_handled()
 		return
 
 	var inventory_key_pressed := key_event.keycode == KEY_I or key_event.physical_keycode == KEY_I
@@ -193,7 +216,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if controls_restoring or not can_open_menu():
 		return
 
-	if inventory_key_pressed:
+	if key_event.keycode == KEY_ESCAPE or key_event.physical_keycode == KEY_ESCAPE:
+		open_menu(MenuType.PAUSE)
+		get_viewport().set_input_as_handled()
+	elif inventory_key_pressed:
 		open_menu(MenuType.INVENTORY)
 		get_viewport().set_input_as_handled()
 	elif key_event.keycode == KEY_TAB or key_event.physical_keycode == KEY_TAB:
@@ -259,12 +285,18 @@ func open_menu(menu_type: MenuType) -> void:
 	elif menu_type == MenuType.STORAGE:
 		update_resource_storage()
 		storage_center.show()
+	elif menu_type == MenuType.PAUSE:
+		restart_error_label.hide()
+		pause_center.show()
+		time_scale_before_pause = Engine.time_scale
 
 	menu_root.show()
 	menu_root.modulate.a = 0.0
 	menu_transition = create_tween()
 	menu_transition.tween_property(menu_root, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
 	AudioManager.play_sfx(&"ui_click", -22.0)
+	if menu_type == MenuType.PAUSE:
+		get_tree().paused = true
 	call_deferred("apply_responsive_layout")
 
 
@@ -277,13 +309,17 @@ func open_resource_storage() -> void:
 
 
 func close_menu() -> void:
-	if not is_menu_open:
+	if not is_menu_open or restart_in_progress:
 		return
 
+	var was_pause_menu := active_menu == MenuType.PAUSE
 	is_menu_open = false
 	active_menu = MenuType.NONE
 	update_sidebar_selection()
 	controls_restoring = true
+	if was_pause_menu:
+		get_tree().paused = false
+		Engine.time_scale = time_scale_before_pause
 	if is_instance_valid(menu_transition) and menu_transition.is_running():
 		menu_transition.kill()
 	menu_transition = create_tween()
@@ -299,6 +335,7 @@ func finish_menu_close() -> void:
 	quests_center.hide()
 	expansion_center.hide()
 	storage_center.hide()
+	pause_center.hide()
 	backdrop.hide()
 	menu_root.hide()
 	menu_root.modulate.a = 1.0
@@ -395,6 +432,28 @@ func configure_expansion_button(button: Button, highlighted: bool) -> void:
 	button.add_theme_stylebox_override(
 		"disabled",
 		make_slot_style(Color(0.012, 0.026, 0.033, 0.72), Color(0.17, 0.26, 0.27, 0.55))
+	)
+
+
+func configure_pause_button(button: Button, highlighted: bool) -> void:
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_color_override("font_color", Color(0.82, 0.85, 0.73, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(0.95, 0.89, 0.70, 1.0))
+	button.add_theme_color_override("font_pressed_color", Color(0.98, 0.82, 0.48, 1.0))
+	var normal_background := Color(0.025, 0.075, 0.070, 0.88) if highlighted else Color(0.014, 0.038, 0.044, 0.48)
+	var normal_border := Color(0.38, 0.61, 0.43, 0.88) if highlighted else Color(0.24, 0.39, 0.35, 0.55)
+	button.add_theme_stylebox_override(
+		"normal",
+		make_slot_style(normal_background, normal_border)
+	)
+	button.add_theme_stylebox_override(
+		"hover",
+		make_slot_style(Color(0.035, 0.095, 0.078, 0.98), Color(0.56, 0.72, 0.49, 1.0))
+	)
+	button.add_theme_stylebox_override(
+		"pressed",
+		make_slot_style(Color(0.045, 0.12, 0.085, 1.0), Color(0.74, 0.65, 0.39, 1.0))
 	)
 
 
@@ -578,13 +637,108 @@ func _on_new_journey_pressed() -> void:
 
 
 func _on_new_journey_confirmed() -> void:
-	if not SaveManager.delete_save_file():
+	start_restart_origin()
+
+
+func _on_pause_restart_pressed() -> void:
+	if not is_menu_open or active_menu != MenuType.PAUSE or restart_in_progress:
 		return
-	RealmTransition.reset_for_new_journey()
-	AudioManager.play_sfx(&"ui_click", -22.0)
+	AudioManager.play_sfx(&"ui_click", -25.0)
+	new_journey_confirmation.popup_centered(Vector2i(460, 190))
+
+
+func _on_pause_quit_pressed() -> void:
+	if restart_in_progress:
+		return
+	get_tree().paused = false
+	Engine.time_scale = time_scale_before_pause
+	get_tree().quit()
+
+
+func start_restart_origin() -> void:
+	if restart_in_progress:
+		return
+
+	restart_in_progress = true
+	pause_resume_button.disabled = true
+	pause_restart_button.disabled = true
+	pause_quit_button.disabled = true
+	new_journey_button.disabled = true
+	restart_error_label.hide()
+	time_scale_before_pause = Engine.time_scale
+	get_tree().paused = true
+
+	var transition_fade: ColorRect = RealmTransition.get("fade_rect")
+	if not is_instance_valid(transition_fade):
+		restart_failed("The restart fade could not be initialized.")
+		return
+	transition_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	transition_fade.show()
+	RealmTransition.call("set_screen_fade", 0.0)
+	var fade_in := create_tween()
+	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade_in.tween_method(
+		RealmTransition.set_screen_fade,
+		0.0,
+		1.0,
+		0.45
+	).set_trans(Tween.TRANS_SINE)
+	await fade_in.finished
+
+	if not bool(SaveManager.call("delete_save_file")):
+		await restart_failed("The save could not be cleared. Your journey was not reset.")
+		return
+
+	session_state.call("reset_for_new_journey")
+	RealmTransition.call("reset_for_new_journey", true)
+	AudioManager.set_core_hum_enabled(true)
+	AudioManager.set_ambience(&"island")
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+
 	var reload_error := get_tree().change_scene_to_file(RealmTransition.ORIGIN_SCENE_PATH)
 	if reload_error != OK:
-		push_error("Could not restart Re:Origin after deleting its save: %s" % error_string(reload_error))
+		RealmTransition.call("reset_for_new_journey")
+		await restart_failed(
+			"Could not reload the Origin scene: %s" % error_string(reload_error)
+		)
+
+
+func restart_failed(message: String) -> void:
+	push_error(message)
+	restart_error_label.text = message
+	restart_error_label.show()
+	if is_menu_open and active_menu != MenuType.PAUSE:
+		inventory_center.hide()
+		stats_center.hide()
+		quests_center.hide()
+		expansion_center.hide()
+		storage_center.hide()
+		active_menu = MenuType.PAUSE
+		update_sidebar_selection()
+		pause_center.show()
+	var transition_fade: ColorRect = RealmTransition.get("fade_rect")
+	if is_instance_valid(transition_fade):
+		RealmTransition.call("set_screen_fade", 1.0)
+		transition_fade.show()
+		var fade_out := create_tween()
+		fade_out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		fade_out.tween_method(
+			RealmTransition.set_screen_fade,
+			1.0,
+			0.0,
+			0.35
+		).set_trans(Tween.TRANS_SINE)
+		await fade_out.finished
+		transition_fade.hide()
+		transition_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Engine.time_scale = time_scale_before_pause
+	get_tree().paused = true
+	restart_in_progress = false
+	pause_resume_button.disabled = false
+	pause_restart_button.disabled = false
+	pause_quit_button.disabled = false
+	new_journey_button.disabled = false
 
 
 func update_expansion_preview() -> void:

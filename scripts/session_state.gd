@@ -105,6 +105,12 @@ func apply_progression(progression: Dictionary) -> void:
 	)
 
 
+func reset_for_new_journey() -> void:
+	apply_progression({})
+	loaded_from_save = false
+	notify_progression_changed()
+
+
 func export_state() -> Dictionary:
 	return {
 		"memory_fragments": memory_fragments,

@@ -39,6 +39,7 @@ var has_pending_spawn_position := false
 var pending_homecoming_narrative := false
 var skip_opening_sequence := false
 var startup_save_checked := false
+var restart_overlay_pending := false
 
 var fade_layer: CanvasLayer
 var fade_rect: ColorRect
@@ -366,8 +367,9 @@ func finish_realm_arrival(
 
 
 func play_homecoming_narrative() -> void:
-	transition_title.text = "The journey leaves its mark."
-	transition_subtitle.text = "The Heart Fragment carries a memory of another world."
+	transition_title.text = "A living memory comes home."
+	transition_subtitle.text = "The Heart Fragment carries a promise: this world can grow again."
+	AudioManager.play_sfx(&"core_restoration", -21.0, 1.08)
 	transition_card.modulate.a = 0.0
 	transition_card.show()
 	var fade_in := create_tween()
@@ -494,7 +496,7 @@ func consume_pending_transition() -> Dictionary:
 	return payload
 
 
-func reset_for_new_journey() -> void:
+func reset_for_new_journey(keep_restart_fade: bool = false) -> void:
 	current_realm = ORIGIN_REALM_ID
 	is_transitioning = false
 	arrival_cooldown = 0.0
@@ -502,8 +504,10 @@ func reset_for_new_journey() -> void:
 	pending_session_snapshot.clear()
 	pending_spawn_position = Vector2.ZERO
 	has_pending_spawn_position = false
+	pending_homecoming_narrative = false
 	skip_opening_sequence = false
 	startup_save_checked = false
+	restart_overlay_pending = keep_restart_fade
 	if is_instance_valid(transition_card):
 		transition_card.hide()
 	if is_instance_valid(transition_material):
@@ -512,8 +516,24 @@ func reset_for_new_journey() -> void:
 	if is_instance_valid(fracture_shard_layer):
 		fracture_shard_layer.hide()
 	if is_instance_valid(fade_rect):
-		fade_rect.hide()
-		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if keep_restart_fade:
+			set_screen_fade(1.0)
+			fade_rect.show()
+			fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+		else:
+			fade_rect.hide()
+			fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func release_restart_overlay() -> void:
+	if not restart_overlay_pending or not is_instance_valid(fade_rect):
+		return
+	restart_overlay_pending = false
+	var fade := create_tween()
+	fade.tween_method(set_screen_fade, 1.0, 0.0, 0.4).set_trans(Tween.TRANS_SINE)
+	await fade.finished
+	fade_rect.hide()
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func gameplay_keys_are_released() -> bool:

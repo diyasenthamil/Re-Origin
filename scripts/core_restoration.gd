@@ -1,12 +1,12 @@
 extends CanvasLayer
 
 const STORY_LINES := [
-	"A forgotten memory returns.",
-	"The Core remembers.",
-	"And so, the world begins again.",
-	"Something else has awakened."
+	"The memory returns to the Core.",
+	"Light travels through the broken roots.",
+	"The Origin remembers how to grow.",
+	"Beyond the clouds, another world still waits."
 ]
-const STORY_HOLD_DURATIONS := [1.35, 1.35, 1.55, 1.9]
+const STORY_HOLD_DURATIONS := [1.6, 1.8, 1.8, 2.0]
 const FADE_DURATION := 0.4
 const RELEASE_KEYS := [
 	KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E,

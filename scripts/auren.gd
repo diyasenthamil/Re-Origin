@@ -4,14 +4,15 @@ const INTERACTION_RADIUS := 104.0
 const INTRO_HOLD_DURATION := 2.8
 const FADE_DURATION := 0.55
 const INITIAL_DIALOGUE: Array[String] = [
-	"You... awakened it.",
-	"I thought the Core had forgotten everything.",
+	"You... woke the Core.",
+	"I thought it had forgotten everything.",
 	"No. Perhaps it was waiting.",
-	"I have been here before. Or... someone who was here before left something within me.",
-	"I don't remember what I was meant to protect."
+	"These clouds... I have seen them before. Or someone left that memory in me.",
+	"I cannot remember what I was meant to protect."
 ]
 const FOLLOW_UP_DIALOGUE: Array[String] = [
-	"The Core is not the only thing that remembers. Somewhere beyond these clouds, another echo waits."
+	"The Core remembers more than I do. A world beyond these clouds is calling.",
+	"Then perhaps we can remember together."
 ]
 const RELEASE_KEYS := [
 	KEY_ESCAPE, KEY_E, KEY_SPACE,
@@ -29,6 +30,7 @@ var has_finished_first_conversation := false
 var active_dialogue_is_initial := false
 var dialogue_lines: Array[String] = []
 var dialogue_index := 0
+var dialogue_reaction_strength := 0.0
 var save_restore_checked := false
 var active_player: CharacterBody2D
 var player: CharacterBody2D
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 			begin_emergence()
 
 	if spawn_started:
+		dialogue_reaction_strength = move_toward(dialogue_reaction_strength, 0.0, delta * 2.0)
 		queue_redraw()
 
 	if dialogue_active or controls_restoring or intro_active:
@@ -170,6 +173,7 @@ func open_dialogue() -> void:
 	dialogue_lines = INITIAL_DIALOGUE if active_dialogue_is_initial else FOLLOW_UP_DIALOGUE
 	dialogue_index = 0
 	dialogue_active = true
+	dialogue_reaction_strength = 1.0
 	speaker_label.text = "AUREN"
 	dialogue_message.text = dialogue_lines[dialogue_index]
 	update_advance_hint()
@@ -182,6 +186,7 @@ func advance_dialogue() -> void:
 
 	if dialogue_index + 1 < dialogue_lines.size():
 		dialogue_index += 1
+		dialogue_reaction_strength = 1.0
 		dialogue_message.text = dialogue_lines[dialogue_index]
 		update_advance_hint()
 		return
@@ -251,18 +256,19 @@ func _draw() -> void:
 	var bob := sin(elapsed * 1.15) * 2.2
 	var sway := sin(elapsed * 0.72) * 0.025
 	var aura_breath := 0.5 + 0.5 * sin(elapsed * 0.8)
+	var dialogue_glow := dialogue_reaction_strength * 0.025
 	draw_set_transform(Vector2(0.0, bob), sway)
 
 	draw_oval(Vector2(0.0, 2.0 - bob), Vector2(18.0, 5.0), Color(0.006, 0.018, 0.025, 0.42))
 	draw_circle(
 		Vector2(0.0, -30.0),
-		35.0 + aura_breath * 2.0,
-		Color(0.10, 0.70, 0.55, 0.045 + aura_breath * 0.02)
+		35.0 + aura_breath * 2.0 + dialogue_reaction_strength * 2.0,
+		Color(0.10, 0.70, 0.55, 0.045 + aura_breath * 0.02 + dialogue_glow)
 	)
 	draw_circle(
 		Vector2(0.0, -31.0),
-		24.0 + aura_breath,
-		Color(0.20, 0.72, 0.57, 0.045 + aura_breath * 0.018)
+		24.0 + aura_breath + dialogue_reaction_strength,
+		Color(0.20, 0.72, 0.57, 0.045 + aura_breath * 0.018 + dialogue_glow)
 	)
 
 	draw_colored_polygon(

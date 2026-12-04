@@ -513,10 +513,10 @@ tooltip_text = "Confirm before starting a new game and erasing local progress."
 text = "NEW JOURNEY"
 
 [node name="NewJourneyConfirmation" type="ConfirmationDialog" parent="."]
-title = "Begin a New Journey?"
-dialog_text = "This will erase your saved progress and restart the game. This cannot be undone."
-ok_button_text = "Begin Again"
-cancel_button_text = "Keep Progress"
+title = "Return to the beginning?"
+dialog_text = "Your current journey, discoveries and saved progress will be reset. Are you sure?"
+ok_button_text = "RESTART"
+cancel_button_text = "CANCEL"
 
 [node name="QuestsCenter" type="CenterContainer" parent="Root"]
 visible = false
@@ -895,4 +895,74 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
 theme_override_font_sizes/font_size = 15
 text = "Every journey leaves something behind."
+horizontal_alignment = 1
+
+[node name="PauseCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PausePanel" type="PanelContainer" parent="Root/PauseCenter"]
+custom_minimum_size = Vector2(440, 390)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/PauseCenter/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/PauseCenter/PausePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 27
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Root/PauseCenter/PausePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "THE JOURNEY WAITS"
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Root/PauseCenter/PausePanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/PauseCenter/PausePanel/Content/Buttons"]
+custom_minimum_size = Vector2(290, 44)
+layout_mode = 2
+text = "RESUME"
+
+[node name="RestartOriginButton" type="Button" parent="Root/PauseCenter/PausePanel/Content/Buttons"]
+custom_minimum_size = Vector2(290, 44)
+layout_mode = 2
+text = "RESTART ORIGIN"
+
+[node name="QuitButton" type="Button" parent="Root/PauseCenter/PausePanel/Content/Buttons"]
+custom_minimum_size = Vector2(290, 44)
+layout_mode = 2
+text = "QUIT TO DESKTOP"
+
+[node name="RestartError" type="Label" parent="Root/PauseCenter/PausePanel/Content"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.62, 0.47, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Root/PauseCenter/PausePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "ESC — RESUME"
 horizontal_alignment = 1

@@ -13,7 +13,7 @@ const BRIDGE_WEST := Rect2(-315.0, 4.0, 145.0, 52.0)
 const BRIDGE_NORTH := Rect2(6.0, -165.0, 62.0, 115.0)
 const BRIDGE_EAST := Rect2(190.0, 4.0, 140.0, 52.0)
 
-const DIALOGUE_PAUSE := 1.65
+const DIALOGUE_PAUSE := 2.45
 const RESTORATION_DURATION := 5.8
 const MYSTICAL_TREE_HEART := Vector2(0.0, -124.0)
 
@@ -90,6 +90,7 @@ var environment_camera: Camera2D
 @onready var session_state: Node = $"../SessionState"
 @onready var bound_guardian: Node2D = $"../BoundStranger"
 @onready var mossy_wave_stone: Node2D = $"../MossyWaveStone"
+@onready var player_menus: CanvasLayer = $"../PlayerMenus"
 
 
 func _ready() -> void:
@@ -333,6 +334,12 @@ func finish_hollow_restoration() -> void:
 	if is_instance_valid(bound_guardian) and bound_guardian.has_method("play_release_animation"):
 		bound_guardian.call("play_release_animation")
 	restore_camera_after_restoration()
+	if is_instance_valid(player_menus):
+		player_menus.call(
+			"show_milestone_notification",
+			"THE FOREST REMEMBERS",
+			"SDG 15 — LIFE ON LAND\nYou restored the Heart and freed the Guardian."
+		)
 	show_hollow_quest_prompt("A Heart Fragment was added to your inventory.")
 	AudioManager.play_sfx(&"core_pulse", -10.0, 1.12)
 	guardian_dialogue_active = true
@@ -340,10 +347,10 @@ func finish_hollow_restoration() -> void:
 	begin_dialogue_lines(
 		"THE HEART REMEMBERS",
 		[
-			"You restored the Heart...",
-			"The forest remembers its life.",
-			"And now, I remember mine.",
-			"Please, take this. A fragment of the Heart. It may help you on your journey."
+			"You have brought the Heart back.",
+			"Life is returning through every root.",
+			"I remember now—and I am free.",
+			"Take this Heart Fragment. Let it carry life back to Origin."
 		]
 	)
 
@@ -363,13 +370,8 @@ func begin_bound_stranger_dialogue() -> void:
 	if bool(session_state.get("hollow_core_restored")):
 		AudioManager.play_sfx(&"core_pulse", -20.0, 1.04)
 		begin_dialogue_lines(
-			"THE HEART REMEMBERS",
-			[
-				"You restored the Heart...",
-				"The forest remembers its life.",
-				"And now, I remember mine.",
-				"Please, take this. A fragment of the Heart. It may help you on your journey."
-			]
+			"THE FREE GUARDIAN",
+			["The Heart's light is alive again. Carry its memory gently to Origin."]
 		)
 		return
 
@@ -378,11 +380,11 @@ func begin_bound_stranger_dialogue() -> void:
 		show_quest_prompt_after_dialogue = true
 		AudioManager.play_sfx(&"auren_emerge", -22.0, 0.92)
 		var first_encounter: Array[String] = [
-			"Please... can you hear me?",
-			"I remember a time when this forest was alive.",
-			"Something has taken hold of the Heart.",
-			"It binds me here... and drains the life from everything around us.",
-			"Please. Help me restore it."
+			"Can you hear me? The Heart is failing.",
+			"I remember this forest alive—with every root and wing connected.",
+			"Now the Heart is bound. Its pain drains the life around us.",
+			"I cannot leave while it falters.",
+			"Help me calm its fractured roots. Then we can restore the Heart together."
 		]
 		begin_dialogue_lines("THE HEART OF THE HOLLOW", first_encounter)
 		return
@@ -390,9 +392,9 @@ func begin_bound_stranger_dialogue() -> void:
 	show_quest_prompt_after_dialogue = false
 	var stabilized_roots := int(session_state.call("get_stabilized_hollow_root_count"))
 	var follow_up := (
-		"The Heart has quieted, but the roots still hold me. Find a way to free me."
+		"The Heart has quieted, but the roots still hold me. Steady them, and we can free it."
 		if stabilized_roots >= 3
-		else "The fractured roots still drain the Mystical Core. Find what is weakening it."
+		else "The fractured roots still drain the Mystical Core. Calm them to restore the forest."
 	)
 	AudioManager.play_sfx(&"core_pulse", -24.0, 0.88)
 	begin_dialogue_lines("THE TRAPPED GUARDIAN", [follow_up])
@@ -402,8 +404,8 @@ func begin_root_discovery_dialogue() -> void:
 	AudioManager.play_sfx(&"rune_wrong", -23.0, 0.96)
 	begin_dialogue(
 		"FRACTURED ROOT",
-		"The root shudders against the tree's pulse.",
-		"The trapped guardian may know what is unsettling the Heart."
+		"The root shudders as the failing Heart pulses.",
+		"The trapped Guardian may know how the forest can be restored."
 	)
 
 

@@ -3,8 +3,13 @@ extends Node2D
 const ISLAND_CENTER := Vector2(0.0, 102.0)
 const CORE_POSITION := Vector2(122.0, 52.0)
 const CORE_INTERACTION_RADIUS := 100.0
-const DIALOGUE_PAUSE := 1.1
+const DIALOGUE_PAUSE := 2.25
 const CORE_RESTORATION_ANIMATION_DURATION := 4.2
+const DIALOGUE_RELEASE_KEYS := [
+	KEY_ESCAPE, KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE,
+	KEY_W, KEY_A, KEY_S, KEY_D,
+	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT
+]
 const AMBIENT_PARTICLE_ANCHORS := [
 	Vector2(-320.0, -115.0),
 	Vector2(-230.0, -82.0),
@@ -23,6 +28,7 @@ var core_restoration_animation_active := false
 var dialogue_stage := -1
 var dialogue_elapsed := 0.0
 var dialogue_followup := ""
+var player_physics_was_enabled_before_dialogue := false
 var enter_was_pressed := false
 var player_reference_error_reported := false
 var narrative_transition: Tween
@@ -147,6 +153,14 @@ func perform_interaction(candidate: CharacterBody2D) -> void:
 
 
 func begin_core_dialogue(caption: String, message: String, followup: String) -> void:
+	if dialogue_stage != -1:
+		return
+	player_physics_was_enabled_before_dialogue = (
+		is_instance_valid(player) and player.is_physics_processing()
+	)
+	if player_physics_was_enabled_before_dialogue:
+		player.velocity = Vector2.ZERO
+		player.set_physics_process(false)
 	narrative_caption.text = caption
 	narrative_text.text = message
 	dialogue_followup = followup
@@ -191,6 +205,39 @@ func update_dialogue(delta: float, enter_just_pressed: bool) -> void:
 func finish_narrative_close() -> void:
 	narrative_panel.hide()
 	narrative_panel.modulate.a = 1.0
+	while not gameplay_keys_are_released():
+		await get_tree().process_frame
+	if is_instance_valid(player) and player_physics_was_enabled_before_dialogue:
+		player.velocity = Vector2.ZERO
+		player.set_physics_process(true)
+	player_physics_was_enabled_before_dialogue = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dialogue_stage < 0 or not event is InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
+		dialogue_stage = -1
+		dialogue_followup = ""
+		if is_instance_valid(narrative_transition) and narrative_transition.is_running():
+			narrative_transition.kill()
+		narrative_transition = create_tween()
+		narrative_transition.tween_property(
+			narrative_panel,
+			"modulate:a",
+			0.0,
+			0.14
+		).set_trans(Tween.TRANS_SINE)
+		narrative_transition.finished.connect(finish_narrative_close)
+		get_viewport().set_input_as_handled()
+
+
+func gameplay_keys_are_released() -> bool:
+	for key in DIALOGUE_RELEASE_KEYS:
+		if Input.is_key_pressed(key):
+			return false
+	return true
 
 
 func begin_restoration_animation() -> void:
@@ -451,15 +498,21 @@ func draw_swaying_plant(base: Vector2, index: int) -> void:
 func draw_origin_core() -> void:
 	var is_restored := bool(session_state.get("origin_core_restored"))
 	var restoration_strength := 1.0 if is_restored else 0.0
+	var player_proximity := 0.0
+	if is_instance_valid(player):
+		var distance_to_core := to_local(player.global_position).distance_to(CORE_POSITION)
+		player_proximity = 1.0 - clampf(distance_to_core / 190.0, 0.0, 1.0)
 	if core_restoration_animation_active:
 		var progress := clampf(core_restoration_elapsed / CORE_RESTORATION_ANIMATION_DURATION, 0.0, 1.0)
 		restoration_strength = progress * progress * (3.0 - 2.0 * progress)
 	var idle_breath := 0.5 + 0.5 * sin(elapsed * 0.75)
-	var pulse := 1.0 + sin(elapsed * 1.8) * (0.045 + restoration_strength * 0.025)
+	var pulse := 1.0 + sin(elapsed * (1.8 + player_proximity * 0.5)) * (
+		0.045 + restoration_strength * 0.025 + player_proximity * 0.025
+	)
 	if core_restoration_animation_active:
 		pulse += sin(core_restoration_elapsed * 4.0) * 0.035 * restoration_strength
-	var glow_size := 1.0 + restoration_strength * 0.26
-	var glow_alpha := 0.032 + idle_breath * 0.012 + restoration_strength * 0.12
+	var glow_size := 1.0 + restoration_strength * 0.26 + player_proximity * 0.08
+	var glow_alpha := 0.032 + idle_breath * 0.012 + restoration_strength * 0.12 + player_proximity * 0.025
 	draw_circle(
 		CORE_POSITION + Vector2(0.0, 4.0),
 		59.0 * pulse * glow_size,
