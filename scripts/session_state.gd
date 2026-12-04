@@ -12,12 +12,15 @@ var auren_appeared := false
 var auren_first_conversation_completed := false
 var portal_inspected := false
 var island_extension_installed := false
+var origin_expansion_created := false
 var verdant_hollow_visited := false
 var hollow_heart_quest_started := false
 var hollow_guardian_spoken := false
 var hollow_root_mask := 0
 var hollow_core_restored := false
 var heart_fragment_awarded := false
+var heart_fragment_deposited := false
+var returned_to_origin_with_heart_fragment := false
 var loaded_from_save := false
 
 
@@ -28,15 +31,15 @@ func _ready() -> void:
 		if transition_progression is Dictionary:
 			apply_progression(transition_progression)
 		loaded_from_save = true
-		var player := get_parent().get_node_or_null("Player") as CharacterBody2D
-		if is_instance_valid(player):
+		var transition_player := get_parent().get_node_or_null("Player") as CharacterBody2D
+		if is_instance_valid(transition_player):
 			if bool(transition_payload.get("has_spawn_position", false)):
-				var spawn_pos: Vector2 = transition_payload.get("spawn_position", player.position)
-				restore_player_position(player, spawn_pos)
+				var spawn_pos: Vector2 = transition_payload.get("spawn_position", transition_player.position)
+				restore_player_position(transition_player, spawn_pos)
 			else:
 				var spawn_marker := get_parent().get_node_or_null("PlayerSpawn") as Node2D
 				if is_instance_valid(spawn_marker):
-					restore_player_position(player, spawn_marker.position)
+					restore_player_position(transition_player, spawn_marker.position)
 		return
 
 	var saved_data := SaveManager.get_loaded_save()
@@ -80,6 +83,11 @@ func apply_progression(progression: Dictionary) -> void:
 	)
 	portal_inspected = saved_bool(progression, "portal_inspected")
 	island_extension_installed = saved_bool(progression, "island_extension_installed")
+	origin_expansion_created = (
+		saved_bool(progression, "origin_expansion_created")
+		if progression.has("origin_expansion_created")
+		else island_extension_installed
+	)
 	verdant_hollow_visited = saved_bool(progression, "verdant_hollow_visited")
 	hollow_heart_quest_started = saved_bool(progression, "hollow_heart_quest_started")
 	hollow_guardian_spoken = (
@@ -90,6 +98,11 @@ func apply_progression(progression: Dictionary) -> void:
 	hollow_root_mask = clampi(saved_int(progression, "hollow_root_mask"), 0, 7)
 	hollow_core_restored = saved_bool(progression, "hollow_core_restored")
 	heart_fragment_awarded = saved_bool(progression, "heart_fragment_awarded")
+	heart_fragment_deposited = saved_bool(progression, "heart_fragment_deposited")
+	returned_to_origin_with_heart_fragment = saved_bool(
+		progression,
+		"returned_to_origin_with_heart_fragment"
+	)
 
 
 func export_state() -> Dictionary:
@@ -104,12 +117,15 @@ func export_state() -> Dictionary:
 		"auren_first_conversation_completed": auren_first_conversation_completed,
 		"portal_inspected": portal_inspected,
 		"island_extension_installed": island_extension_installed,
+		"origin_expansion_created": origin_expansion_created,
 		"verdant_hollow_visited": verdant_hollow_visited,
 		"hollow_heart_quest_started": hollow_heart_quest_started,
 		"hollow_guardian_spoken": hollow_guardian_spoken,
 		"hollow_root_mask": hollow_root_mask,
 		"hollow_core_restored": hollow_core_restored,
-		"heart_fragment_awarded": heart_fragment_awarded
+		"heart_fragment_awarded": heart_fragment_awarded,
+		"heart_fragment_deposited": heart_fragment_deposited,
+		"returned_to_origin_with_heart_fragment": returned_to_origin_with_heart_fragment
 	}
 
 
@@ -172,7 +188,7 @@ func get_inventory_items() -> Array[Dictionary]:
 			"icon_id": "memory_fragment",
 			"description": "A recovered shard of the island's past. The Origin Core needed it to awaken."
 		})
-	if heart_fragment_awarded:
+	if heart_fragment_awarded and not heart_fragment_deposited:
 		items.append({
 			"id": "heart_fragment",
 			"name": "Heart Fragment",
@@ -311,10 +327,44 @@ func restore_hollow_core() -> bool:
 	return true
 
 
+func mark_returned_to_origin_with_heart_fragment() -> bool:
+	if (
+		returned_to_origin_with_heart_fragment
+		or not heart_fragment_awarded
+		or heart_fragment_deposited
+	):
+		return false
+
+	returned_to_origin_with_heart_fragment = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
+func deposit_heart_fragment() -> bool:
+	if not heart_fragment_awarded or heart_fragment_deposited:
+		return false
+
+	heart_fragment_deposited = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
 func install_island_extension() -> bool:
-	if island_extension_installed or not origin_core_restored or not echo_flight_completed:
+	if island_extension_installed or not heart_fragment_deposited:
 		return false
 	island_extension_installed = true
+	SaveManager.request_save()
+	notify_progression_changed()
+	return true
+
+
+func mark_origin_expansion_created() -> bool:
+	if origin_expansion_created or not heart_fragment_deposited:
+		return false
+
+	origin_expansion_created = true
 	SaveManager.request_save()
 	notify_progression_changed()
 	return true

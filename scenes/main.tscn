@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="2_sky"]
@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/world_interactions.gd" id="14_world_interactions"]
 [ext_resource type="Script" path="res://scripts/quest_system.gd" id="15_quest_system"]
 [ext_resource type="Script" path="res://scripts/island_expansion.gd" id="16_island_expansion"]
+[ext_resource type="Script" path="res://scripts/resource_hut.gd" id="17_resource_hut"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky")
@@ -52,6 +53,10 @@ script = ExtResource("1_world")
 
 [node name="MemoryRelic" parent="." instance=ExtResource("5_memory_relic")]
 position = Vector2(-250, 150)
+
+[node name="ResourceHut" type="Node2D" parent="."]
+position = Vector2(-190, 45)
+script = ExtResource("17_resource_hut")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(-130, 102)

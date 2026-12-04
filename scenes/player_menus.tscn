@@ -689,7 +689,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
 theme_override_font_sizes/font_size = 24
-text = "THE WESTERN REACH"
+text = "THE EASTERN REACH"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="Root/ExpansionCenter/ExpansionPanel/Content/TitleBar"]
@@ -753,4 +753,146 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
 theme_override_font_sizes/font_size = 12
 text = "ESC — CLOSE"
+horizontal_alignment = 1
+
+[node name="StorageCenter" type="CenterContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StoragePanel" type="PanelContainer" parent="Root/StorageCenter"]
+custom_minimum_size = Vector2(560, 340)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/StorageCenter/StoragePanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+
+[node name="LeftSpacer" type="Control" parent="Root/StorageCenter/StoragePanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/StorageCenter/StoragePanel/Content/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 24
+text = "RESOURCE HUT"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/StorageCenter/StoragePanel/Content/TitleBar"]
+custom_minimum_size = Vector2(32, 30)
+layout_mode = 2
+tooltip_text = "Close"
+theme_override_font_sizes/font_size = 19
+text = "×"
+
+[node name="Subtitle" type="Label" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.68, 0.61, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "A QUIET PLACE FOR THE FRAGMENTS YOU CARRY"
+horizontal_alignment = 1
+
+[node name="MemoryRow" type="HBoxContainer" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Root/StorageCenter/StoragePanel/Content/MemoryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 15
+text = "MEMORY FRAGMENT"
+
+[node name="Value" type="Label" parent="Root/StorageCenter/StoragePanel/Content/MemoryRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.80, 0.69, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "Carried: 0"
+horizontal_alignment = 2
+
+[node name="HeartRow" type="VBoxContainer" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Root/StorageCenter/StoragePanel/Content/HeartRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 15
+text = "HEART FRAGMENT"
+
+[node name="Counts" type="HBoxContainer" parent="Root/StorageCenter/StoragePanel/Content/HeartRow"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="CarriedValue" type="Label" parent="Root/StorageCenter/StoragePanel/Content/HeartRow/Counts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.70, 0.80, 0.69, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "Carried: 0"
+
+[node name="StoredValue" type="Label" parent="Root/StorageCenter/StoragePanel/Content/HeartRow/Counts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.70, 0.80, 0.69, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "Stored: 0"
+horizontal_alignment = 2
+
+[node name="Actions" type="HBoxContainer" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+alignment = 1
+
+[node name="DepositButton" type="Button" parent="Root/StorageCenter/StoragePanel/Content/Actions"]
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+text = "NO HEART FRAGMENT TO DEPOSIT"
+
+[node name="Hint" type="Label" parent="Root/StorageCenter/StoragePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.66, 0.84)
+theme_override_font_sizes/font_size = 12
+text = "ESC — CLOSE"
+horizontal_alignment = 1
+
+[node name="MilestoneToast" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 2
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 34.0
+offset_right = 260.0
+offset_bottom = 136.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_details")
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="MilestoneToast"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="MilestoneToast/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.84, 0.66, 1)
+theme_override_font_sizes/font_size = 20
+text = "THE ORIGIN GROWS"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="MilestoneToast/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 1)
+theme_override_font_sizes/font_size = 15
+text = "Every journey leaves something behind."
 horizontal_alignment = 1

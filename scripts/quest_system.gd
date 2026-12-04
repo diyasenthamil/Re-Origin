@@ -30,6 +30,12 @@ func get_quests() -> Array[Dictionary]:
 	var hollow_quest_started := bool(session_state.get("hollow_heart_quest_started"))
 	var hollow_guardian_spoken := bool(session_state.get("hollow_guardian_spoken"))
 	var hollow_core_restored := bool(session_state.get("hollow_core_restored"))
+	var heart_fragment_awarded := bool(session_state.get("heart_fragment_awarded"))
+	var returned_with_heart_fragment := bool(
+		session_state.get("returned_to_origin_with_heart_fragment")
+	)
+	var heart_fragment_deposited := bool(session_state.get("heart_fragment_deposited"))
+	var origin_expansion_created := bool(session_state.get("origin_expansion_created"))
 	var hollow_quest_available := (
 		hollow_quest_started
 		or (
@@ -44,6 +50,23 @@ func get_quests() -> Array[Dictionary]:
 	var hollow_objective := "Speak to the trapped guardian."
 	var hollow_progress := 0
 	var hollow_progress_total := 1
+	var living_origin_objective := "Restore the Mystical Core in Verdant Hollow."
+	var living_origin_progress := 0
+	var living_origin_status := STATUS_LOCKED
+
+	if heart_fragment_awarded:
+		living_origin_status = STATUS_ACTIVE
+		living_origin_objective = "Return to Origin carrying the Heart Fragment."
+	if returned_with_heart_fragment:
+		living_origin_progress = 1
+		living_origin_objective = "Deposit the Heart Fragment in the resource hut."
+	if heart_fragment_deposited:
+		living_origin_progress = 2
+		living_origin_objective = "Raise the new eastern landmass."
+	if origin_expansion_created:
+		living_origin_progress = 3
+		living_origin_status = STATUS_COMPLETED
+		living_origin_objective = "The new eastern reach has joined the Origin."
 
 	if hollow_core_restored:
 		hollow_objective = "The Mystical Core is restored and the guardian is free."
@@ -119,6 +142,23 @@ func get_quests() -> Array[Dictionary]:
 			STATUS_COMPLETED if hollow_core_restored else STATUS_ACTIVE if hollow_quest_available else STATUS_LOCKED,
 			hollow_progress,
 			1 if hollow_core_restored else hollow_progress_total
+		),
+		make_quest(
+			&"living_origin",
+			"THE LIVING ORIGIN",
+			"A memory from Verdant Hollow has reached the Origin. Give it a home, then let its power raise a new land beyond the eastern platforms.",
+			living_origin_objective,
+			living_origin_status,
+			living_origin_progress,
+			3
+		),
+		make_quest(
+			&"beyond_the_first_reach",
+			"Beyond the First Reach",
+			"New land has joined the Origin. What lies beyond it is not yet known.",
+			"A path ahead will reveal itself in time.",
+			STATUS_LOCKED,
+			0
 		)
 	]
 
@@ -155,6 +195,12 @@ func get_tracker_quest() -> Dictionary:
 		)
 	):
 		return get_quest(&"heart_of_the_hollow")
+	if (
+		RealmTransition.current_realm == RealmTransition.ORIGIN_REALM_ID
+		and bool(session_state.get("heart_fragment_awarded"))
+		and not bool(session_state.get("origin_expansion_created"))
+	):
+		return get_quest(&"living_origin")
 
 	var first_locked_quest: Dictionary = {}
 	for quest in get_quests():

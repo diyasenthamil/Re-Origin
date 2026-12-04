@@ -5,7 +5,8 @@ enum MenuType {
 	INVENTORY,
 	STATS,
 	QUESTS,
-	EXPANSION
+	EXPANSION,
+	STORAGE
 }
 
 const INVENTORY_SLOT_COUNT := 12
@@ -25,6 +26,7 @@ var is_menu_open := false
 var controls_restoring := false
 var player_was_physics_processing := false
 var menu_transition: Tween
+var milestone_tween: Tween
 var inventory_items: Array[Dictionary] = []
 var inventory_slots: Array[Button] = []
 var quest_entry_buttons: Array[Button] = []
@@ -69,6 +71,16 @@ var selected_quest_id := &""
 @onready var expansion_requirement: Label = $Root/ExpansionCenter/ExpansionPanel/Content/Requirement
 @onready var expansion_button: Button = $Root/ExpansionCenter/ExpansionPanel/Content/Actions/ExpandButton
 @onready var expansion_later_button: Button = $Root/ExpansionCenter/ExpansionPanel/Content/Actions/LaterButton
+@onready var storage_center: CenterContainer = $Root/StorageCenter
+@onready var storage_panel: PanelContainer = $Root/StorageCenter/StoragePanel
+@onready var storage_close_button: Button = $Root/StorageCenter/StoragePanel/Content/TitleBar/CloseButton
+@onready var storage_memory_value: Label = $Root/StorageCenter/StoragePanel/Content/MemoryRow/Value
+@onready var storage_heart_carried: Label = $Root/StorageCenter/StoragePanel/Content/HeartRow/Counts/CarriedValue
+@onready var storage_heart_stored: Label = $Root/StorageCenter/StoragePanel/Content/HeartRow/Counts/StoredValue
+@onready var storage_deposit_button: Button = $Root/StorageCenter/StoragePanel/Content/Actions/DepositButton
+@onready var milestone_toast: PanelContainer = $MilestoneToast
+@onready var milestone_title: Label = $MilestoneToast/Content/Title
+@onready var milestone_message: Label = $MilestoneToast/Content/Message
 @onready var quest_list: VBoxContainer = $Root/QuestsCenter/QuestsPanel/Content/Body/QuestListPanel/ListContent/QuestList
 @onready var quest_name: Label = $Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent/QuestName
 @onready var quest_status: Label = $Root/QuestsCenter/QuestsPanel/Content/Body/QuestDetailsPanel/DetailsContent/QuestStatus
@@ -100,6 +112,8 @@ func _ready() -> void:
 	stats_center.hide()
 	quests_center.hide()
 	expansion_center.hide()
+	storage_center.hide()
+	milestone_toast.hide()
 	inventory_sidebar_button.pressed.connect(open_menu.bind(MenuType.INVENTORY))
 	status_sidebar_button.pressed.connect(open_menu.bind(MenuType.STATS))
 	quest_journal_button.pressed.connect(open_menu.bind(MenuType.QUESTS))
@@ -107,8 +121,10 @@ func _ready() -> void:
 	stats_close_button.pressed.connect(close_menu)
 	quests_close_button.pressed.connect(close_menu)
 	expansion_close_button.pressed.connect(close_menu)
+	storage_close_button.pressed.connect(close_menu)
 	expansion_later_button.pressed.connect(close_menu)
 	expansion_button.pressed.connect(_on_expansion_button_pressed)
+	storage_deposit_button.pressed.connect(_on_storage_deposit_pressed)
 	new_journey_button.pressed.connect(_on_new_journey_pressed)
 	new_journey_confirmation.confirmed.connect(_on_new_journey_confirmed)
 	quest_system.quests_changed.connect(_on_quests_changed)
@@ -118,8 +134,10 @@ func _ready() -> void:
 	configure_close_button(stats_close_button)
 	configure_close_button(quests_close_button)
 	configure_close_button(expansion_close_button)
+	configure_close_button(storage_close_button)
 	configure_expansion_button(expansion_button, true)
 	configure_expansion_button(expansion_later_button, false)
+	configure_expansion_button(storage_deposit_button, true)
 	configure_new_journey_button()
 	configure_quest_journal_button()
 	create_inventory_slots()
@@ -142,6 +160,7 @@ func _ready() -> void:
 	inventory_panel.resized.connect(queue_responsive_layout)
 	stats_panel.resized.connect(queue_responsive_layout)
 	expansion_panel.resized.connect(queue_responsive_layout)
+	storage_panel.resized.connect(queue_responsive_layout)
 	call_deferred("apply_responsive_layout")
 
 
@@ -234,9 +253,12 @@ func open_menu(menu_type: MenuType) -> void:
 	elif menu_type == MenuType.QUESTS:
 		update_quest_journal()
 		quests_center.show()
-	else:
+	elif menu_type == MenuType.EXPANSION:
 		update_expansion_preview()
 		expansion_center.show()
+	elif menu_type == MenuType.STORAGE:
+		update_resource_storage()
+		storage_center.show()
 
 	menu_root.show()
 	menu_root.modulate.a = 0.0
@@ -248,6 +270,10 @@ func open_menu(menu_type: MenuType) -> void:
 
 func open_expansion_preview() -> void:
 	open_menu(MenuType.EXPANSION)
+
+
+func open_resource_storage() -> void:
+	open_menu(MenuType.STORAGE)
 
 
 func close_menu() -> void:
@@ -272,6 +298,7 @@ func finish_menu_close() -> void:
 	stats_center.hide()
 	quests_center.hide()
 	expansion_center.hide()
+	storage_center.hide()
 	backdrop.hide()
 	menu_root.hide()
 	menu_root.modulate.a = 1.0
@@ -566,26 +593,70 @@ func update_expansion_preview() -> void:
 	var is_installed := bool(island_expansion.call("is_extension_installed"))
 	var is_available := bool(island_expansion.call("is_expansion_available"))
 	if is_installed:
-		expansion_status.text = "THE LAND IS JOINED"
+		expansion_status.text = "THE EASTERN REACH IS JOINED"
 		expansion_status.add_theme_color_override("font_color", Color(0.80, 0.72, 0.48, 1.0))
-		expansion_description.text = "The western reach has risen and become part of your island."
+		expansion_description.text = "A new floating landmass has risen beyond the eastern platforms."
 		expansion_requirement.text = "This land is already connected. It will remain here when you return."
 		expansion_button.text = "ALREADY EXPANDED"
 		expansion_button.disabled = true
 	elif is_available:
 		expansion_status.text = "READY TO GROW"
 		expansion_status.add_theme_color_override("font_color", Color(0.55, 0.83, 0.61, 1.0))
-		expansion_description.text = "The restored Core and the returned Echoes have awakened a small landform to the west."
-		expansion_requirement.text = "No resource is required. This first island growth is a milestone of your journey."
+		expansion_description.text = "The Heart Fragment can raise a new landmass beyond the eastern platforms."
+		expansion_requirement.text = "The Heart Fragment is stored. The eastern reach is ready to join the island."
 		expansion_button.text = "GROW THE ISLAND"
 		expansion_button.disabled = false
 	else:
 		expansion_status.text = "LOCKED"
 		expansion_status.add_theme_color_override("font_color", Color(0.56, 0.62, 0.57, 0.9))
 		expansion_description.text = "A quiet shrine marks land that may one day join the island."
-		expansion_requirement.text = "Restore the Origin Core and complete Echo Flight to awaken this growth."
+		expansion_requirement.text = "Deposit the Heart Fragment in the resource hut to awaken this growth."
 		expansion_button.text = "EXPANSION LOCKED"
 		expansion_button.disabled = true
+
+
+func update_resource_storage() -> void:
+	var memory_count := int(session_state.get("memory_fragments"))
+	var has_heart_fragment := (
+		bool(session_state.get("heart_fragment_awarded"))
+		and not bool(session_state.get("heart_fragment_deposited"))
+	)
+	var heart_is_stored := bool(session_state.get("heart_fragment_deposited"))
+	storage_memory_value.text = "Carried: %d" % memory_count
+	storage_heart_carried.text = "Carried: %d" % (1 if has_heart_fragment else 0)
+	storage_heart_stored.text = "Stored: %d" % (1 if heart_is_stored else 0)
+
+	if heart_is_stored:
+		storage_deposit_button.text = "HEART FRAGMENT STORED"
+		storage_deposit_button.disabled = true
+	elif has_heart_fragment:
+		storage_deposit_button.text = "DEPOSIT HEART FRAGMENT"
+		storage_deposit_button.disabled = false
+	else:
+		storage_deposit_button.text = "NO HEART FRAGMENT TO DEPOSIT"
+		storage_deposit_button.disabled = true
+
+
+func _on_storage_deposit_pressed() -> void:
+	if not is_menu_open or active_menu != MenuType.STORAGE:
+		return
+	if bool(session_state.call("deposit_heart_fragment")):
+		AudioManager.play_sfx(&"core_restoration", -21.0, 0.92)
+	update_resource_storage()
+
+
+func show_milestone_notification(title: String, message: String) -> void:
+	milestone_title.text = title
+	milestone_message.text = message
+	if is_instance_valid(milestone_tween) and milestone_tween.is_running():
+		milestone_tween.kill()
+	milestone_toast.show()
+	milestone_toast.modulate.a = 0.0
+	milestone_tween = create_tween()
+	milestone_tween.tween_property(milestone_toast, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_SINE)
+	milestone_tween.tween_interval(2.6)
+	milestone_tween.tween_property(milestone_toast, "modulate:a", 0.0, 0.36).set_trans(Tween.TRANS_SINE)
+	milestone_tween.tween_callback(milestone_toast.hide)
 
 
 func _on_expansion_button_pressed() -> void:
@@ -746,7 +817,7 @@ func apply_responsive_layout() -> void:
 		maxf(viewport_size.x - MENU_VIEWPORT_INSET.x, 1.0),
 		maxf(viewport_size.y - MENU_VIEWPORT_INSET.y, 1.0)
 	)
-	for panel in [inventory_panel, stats_panel, quests_panel, expansion_panel]:
+	for panel in [inventory_panel, stats_panel, quests_panel, expansion_panel, storage_panel]:
 		if panel.size.x <= 0.0 or panel.size.y <= 0.0:
 			continue
 		var fit_scale := minf(

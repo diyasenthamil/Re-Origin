@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/origin_expansion.gd" id="1_expansion"]
+
+[node name="OriginExpansion" type="Node2D"]
+z_index = 1
+script = ExtResource("1_expansion")

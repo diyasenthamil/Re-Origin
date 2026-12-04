@@ -36,6 +36,7 @@ var has_pending_transition := false
 var pending_session_snapshot: Dictionary = {}
 var pending_spawn_position := Vector2.ZERO
 var has_pending_spawn_position := false
+var pending_homecoming_narrative := false
 var skip_opening_sequence := false
 var startup_save_checked := false
 
@@ -168,6 +169,13 @@ func begin_realm_transition(
 
 	var previous_realm := current_realm
 	var previous_player := get_tree().current_scene.get_node_or_null("Player") as CharacterBody2D
+	pending_homecoming_narrative = (
+		previous_realm == VERDANT_HOLLOW_REALM_ID
+		and target_realm == ORIGIN_REALM_ID
+		and is_instance_valid(session_state)
+		and bool(session_state.get("heart_fragment_awarded"))
+		and not bool(session_state.get("heart_fragment_deposited"))
+	)
 	is_transitioning = true
 	fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	fade_rect.show()
@@ -243,6 +251,7 @@ func begin_realm_transition(
 		push_error("Could not load realm scene '%s': %s" % [target_scene_path, error_string(change_error)])
 		has_pending_transition = false
 		has_pending_spawn_position = false
+		pending_homecoming_narrative = false
 		current_realm = previous_realm
 		set_screen_fade(0.0)
 		set_fracture_progress(0.0, transition_direction)
@@ -330,6 +339,16 @@ func finish_realm_arrival(
 		reveal_tween.tween_method(set_screen_fade, 1.0, 0.0, FADE_IN_DURATION)
 		await reveal_tween.finished
 
+	if pending_homecoming_narrative and arriving_realm == ORIGIN_REALM_ID:
+		var arrival_state := scene.get_node_or_null("SessionState") if is_instance_valid(scene) else null
+		if (
+			is_instance_valid(arrival_state)
+			and arrival_state.has_method("mark_returned_to_origin_with_heart_fragment")
+			and bool(arrival_state.call("mark_returned_to_origin_with_heart_fragment"))
+		):
+			await play_homecoming_narrative()
+		pending_homecoming_narrative = false
+
 	fade_rect.hide()
 	fracture_shard_layer.hide()
 	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -344,6 +363,21 @@ func finish_realm_arrival(
 	arrival_cooldown = ARRIVAL_COOLDOWN_SECONDS
 	is_transitioning = false
 	SaveManager.request_save()
+
+
+func play_homecoming_narrative() -> void:
+	transition_title.text = "The journey leaves its mark."
+	transition_subtitle.text = "The Heart Fragment carries a memory of another world."
+	transition_card.modulate.a = 0.0
+	transition_card.show()
+	var fade_in := create_tween()
+	fade_in.tween_property(transition_card, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_SINE)
+	await fade_in.finished
+	await get_tree().create_timer(2.4).timeout
+	var fade_out := create_tween()
+	fade_out.tween_property(transition_card, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_SINE)
+	await fade_out.finished
+	transition_card.hide()
 
 
 func play_fracture_arrival_reveal(show_intro: bool, arriving_realm: StringName) -> void:

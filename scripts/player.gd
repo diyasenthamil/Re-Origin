@@ -4,9 +4,12 @@ extends CharacterBody2D
 const WALK_SPEED := 190.0
 const ISLAND_CENTER := Vector2(0.0, 102.0)
 const ISLAND_RADIUS := Vector2(330.0, 106.0)
-const ISLAND_EXTENSION_CENTER := Vector2(-550.0, 100.0)
-const ISLAND_EXTENSION_RADIUS := Vector2(115.0, 64.0)
-const ISLAND_EXTENSION_BRIDGE := Rect2(-474.0, 82.0, 162.0, 36.0)
+const LEGACY_ISLAND_EXTENSION_CENTER := Vector2(-550.0, 100.0)
+const LEGACY_ISLAND_EXTENSION_RADIUS := Vector2(115.0, 64.0)
+const LEGACY_ISLAND_EXTENSION_BRIDGE := Rect2(-474.0, 82.0, 162.0, 36.0)
+const ORIGIN_EXPANSION_CENTER := Vector2(605.0, 100.0)
+const ORIGIN_EXPANSION_RADIUS := Vector2(138.0, 66.0)
+const ORIGIN_EXPANSION_BRIDGE := Rect2(385.0, 79.0, 126.0, 38.0)
 const JUMP_DURATION := 0.5
 const JUMP_HEIGHT := 52.0
 const LANDING_SQUASH_DURATION := 0.12
@@ -135,14 +138,30 @@ func is_position_on_island(
 	var island_point := (candidate_position - ISLAND_CENTER) / allowed_radius
 	if island_point.length_squared() <= maximum_radius_squared:
 		return true
-	if not extension_installed:
-		return false
-	if ISLAND_EXTENSION_BRIDGE.has_point(candidate_position):
-		return true
-	var extension_point := (
-		(candidate_position - ISLAND_EXTENSION_CENTER) / ISLAND_EXTENSION_RADIUS
+	var origin_expansion_created := (
+		is_instance_valid(session_state)
+		and bool(session_state.get("origin_expansion_created"))
 	)
-	return extension_point.length_squared() <= maximum_radius_squared
+	if not extension_installed:
+		if not origin_expansion_created:
+			return false
+	else:
+		if LEGACY_ISLAND_EXTENSION_BRIDGE.has_point(candidate_position):
+			return true
+		var legacy_extension_point := (
+			(candidate_position - LEGACY_ISLAND_EXTENSION_CENTER) / LEGACY_ISLAND_EXTENSION_RADIUS
+		)
+		if legacy_extension_point.length_squared() <= maximum_radius_squared:
+			return true
+
+	if not origin_expansion_created:
+		return false
+	if ORIGIN_EXPANSION_BRIDGE.has_point(candidate_position):
+		return true
+	var expansion_point := (
+		(candidate_position - ORIGIN_EXPANSION_CENTER) / ORIGIN_EXPANSION_RADIUS
+	)
+	return expansion_point.length_squared() <= maximum_radius_squared
 
 
 func _draw() -> void:
