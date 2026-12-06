@@ -24,6 +24,7 @@ var space_was_pressed := false
 
 @onready var session_state: Node = get_node_or_null("../SessionState")
 @onready var world: Node2D = get_node_or_null("../World") as Node2D
+@onready var touch_controls: CanvasLayer = get_node_or_null("../TouchControls") as CanvasLayer
 
 
 func restore_saved_position(
@@ -50,7 +51,7 @@ func restore_saved_position(
 
 
 func _physics_process(delta: float) -> void:
-	var space_pressed := Input.is_key_pressed(KEY_SPACE)
+	var space_pressed := Input.is_key_pressed(KEY_SPACE) or Input.is_action_pressed("jump")
 	if space_pressed and not space_was_pressed and not is_jumping:
 		is_jumping = true
 		jump_elapsed = 0.0
@@ -77,8 +78,11 @@ func _physics_process(delta: float) -> void:
 		direction.y -= 1.0
 	if Input.is_key_pressed(KEY_S):
 		direction.y += 1.0
+	if is_instance_valid(touch_controls) and touch_controls.has_method("get_movement_vector"):
+		direction += touch_controls.call("get_movement_vector")
 
-	direction = direction.normalized()
+	if direction.length() > 1.0:
+		direction = direction.normalized()
 	velocity = direction * WALK_SPEED
 	if not is_zero_approx(direction.x):
 		facing = signf(direction.x)

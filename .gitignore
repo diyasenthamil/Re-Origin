@@ -6,3 +6,14 @@
 
 .DS_Store
 Thumbs.db
+# Local reference images
+/reference.image/
+
+# Exported Windows builds
+/ReOrigin.exe
+/ReOrigin.console.exe
+/ReOrigin.pck
+/ReOrigin_Build/
+
+# Exported Web build
+/index.*

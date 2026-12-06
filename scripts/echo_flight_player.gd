@@ -30,7 +30,11 @@ func _physics_process(delta: float) -> void:
 		direction.y -= 1.0
 	if Input.is_key_pressed(KEY_S):
 		direction.y += 1.0
-	direction = direction.normalized()
+	var touch_controls := get_tree().get_first_node_in_group("touch_controls")
+	if is_instance_valid(touch_controls) and touch_controls.has_method("get_movement_vector"):
+		direction += touch_controls.call("get_movement_vector")
+	if direction.length() > 1.0:
+		direction = direction.normalized()
 
 	var target_velocity := direction * FLIGHT_SPEED * speed_multiplier
 	velocity = velocity.move_toward(target_velocity, FLIGHT_ACCELERATION * delta)

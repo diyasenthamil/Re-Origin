@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Shader" path="res://shaders/verdant_sky.gdshader" id="1_sky"]
 [ext_resource type="Script" path="res://scripts/verdant_hollow.gd" id="2_world"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/hollow_bound_npc.gd" id="9_bound_npc"]
 [ext_resource type="Script" path="res://scripts/hollow_root_node.gd" id="10_hollow_root"]
 [ext_resource type="Script" path="res://scripts/mossy_wave_stone.gd" id="11_mossy_wave_stone"]
+[ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="12_touch_controls"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_verdant_sky"]
 shader = ExtResource("1_sky")
@@ -229,6 +230,8 @@ script = ExtResource("5_session_state")
 script = ExtResource("6_quest_system")
 
 [node name="PlayerMenus" parent="." instance=ExtResource("7_player_menus")]
+
+[node name="TouchControls" parent="." instance=ExtResource("12_touch_controls")]
 
 [node name="WorldInteractions" type="Node" parent="."]
 script = ExtResource("8_world_interactions")

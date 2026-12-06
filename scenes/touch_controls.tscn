@@ -1,0 +1,194 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_touch_controls"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_base_ring"]
+bg_color = Color(0.008, 0.022, 0.035, 0.56)
+border_color = Color(0.32, 0.58, 0.46, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 72
+corner_radius_top_right = 72
+corner_radius_bottom_right = 72
+corner_radius_bottom_left = 72
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_ring"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.24, 0.44, 0.39, 0.36)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_thumb_knob"]
+bg_color = Color(0.035, 0.11, 0.1, 0.92)
+border_color = Color(0.76, 0.68, 0.44, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_interact_bg"]
+bg_color = Color(0.012, 0.035, 0.043, 0.88)
+border_color = Color(0.42, 0.7, 0.52, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump_bg"]
+bg_color = Color(0.012, 0.035, 0.043, 0.88)
+border_color = Color(0.42, 0.7, 0.52, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 42
+corner_radius_top_right = 42
+corner_radius_bottom_right = 42
+corner_radius_bottom_left = 42
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_touch_controls")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="Control" parent="Root"]
+custom_minimum_size = Vector2(172, 172)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -208.0
+offset_right = 208.0
+offset_bottom = -36.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BaseRing" type="Panel" parent="Root/VirtualJoystick"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 158.0
+offset_bottom = 158.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_base_ring")
+
+[node name="InnerRing" type="Panel" parent="Root/VirtualJoystick"]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 38.0
+offset_right = 134.0
+offset_bottom = 134.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_ring")
+
+[node name="ThumbKnob" type="Panel" parent="Root/VirtualJoystick"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 112.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_thumb_knob")
+
+[node name="InteractButton" type="Control" parent="Root"]
+custom_minimum_size = Vector2(136, 84)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -172.0
+offset_top = -132.0
+offset_right = -36.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/InteractButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_interact_bg")
+
+[node name="Label" type="Label" parent="Root/InteractButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 0.98)
+theme_override_font_sizes/font_size = 15
+text = "INTERACT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="JumpButton" type="Control" parent="Root"]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -128.0
+offset_top = -236.0
+offset_right = -44.0
+offset_bottom = -152.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/JumpButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_jump_bg")
+
+[node name="Label" type="Label" parent="Root/JumpButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.81, 0.98)
+theme_override_font_sizes/font_size = 14
+text = "JUMP"
+horizontal_alignment = 1
+vertical_alignment = 1

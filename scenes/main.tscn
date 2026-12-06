@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="2_sky"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/quest_system.gd" id="15_quest_system"]
 [ext_resource type="Script" path="res://scripts/island_expansion.gd" id="16_island_expansion"]
 [ext_resource type="Script" path="res://scripts/resource_hut.gd" id="17_resource_hut"]
+[ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="18_touch_controls"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky")
@@ -165,6 +166,8 @@ script = ExtResource("4_opening_sequence")
 [node name="CoreRestoration" parent="." instance=ExtResource("10_core_restoration")]
 
 [node name="PlayerMenus" parent="." instance=ExtResource("13_player_menus")]
+
+[node name="TouchControls" parent="." instance=ExtResource("18_touch_controls")]
 
 [node name="IslandExpansion" type="Node2D" parent="."]
 position = Vector2(88, 186)
